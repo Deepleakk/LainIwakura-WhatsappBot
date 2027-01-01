@@ -25,35 +25,23 @@ export async function kirimReactSticker(client, jid, targetKey, fallbackEmoji = 
         if (webp?.length && client?.message?.upload) {
             const up = await client.message.upload(webp, { type: 'sticker', mimetype: 'image/webp' })
             if (up?.url) {
-                const payload = {
-                    reactionMessage: {
-                        key: {
-                            remoteJid: targetKey.remoteJid || jid,
-                            fromMe: !!targetKey.fromMe,
-                            id: targetKey.id,
-                            ...(targetKey.participant ? { participant: targetKey.participant } : {})
-                        },
-                        text: fallbackEmoji,
-                        senderTimestampMs: Date.now(),
-                        stickerMessage: {
-                            url: up.url,
-                            directPath: up.directPath,
-                            mediaKey: up.mediaKey,
-                            fileSha256: up.fileSha256,
-                            fileEncSha256: up.fileEncSha256,
-                            fileLength: webp.length,
-                            mediaKeyTimestamp: up.mediaKeyTimestamp,
-                            mimetype: 'image/webp',
-                            width: 512,
-                            height: 512,
-                            isAnimated: false
-                        }
-                    }
-                }
-                return await client.message.send(jid, payload, {})
+                // FIX (owner 2 Jan 2027: "masih react pake emoji"). Dulu kode ini
+                // ngirim reactionMessage bawa field `stickerMessage` — TAPI spec
+                // proto WA (zapo-js spec/proto) cuma punya field
+                // key/text/groupingKey/senderTimestampMs → stickerMessage DIABAIKAN
+                // encode-nya, reaksi gagal, dan jatuh ke fallback emoji.
+                // WhatsApp memang NGGAK punya "sticker reaction" — jalur yang bener:
+                // kirim stikernya sebagai BALASAN (quote) ke pesan target.
+                return await client.message.send(
+                    jid,
+                    { type: 'sticker', media: webp },
+                    { quote: targetKey }
+                )
             }
         }
-    } catch {}
+    } catch (err) {
+        if (debugAktif()) logError('reactsticker kirim stiker', err)
+    }
     return client.message.send(jid, { type: 'reaction', emoji: fallbackEmoji, target: targetKey }).catch(() => {})
 }
 
@@ -83,7 +71,13 @@ export async function command() {
     }
 
     const helper = {
-        help: ['⌘ 𝕣𝕖𝕒𝕔𝕥𝕤𝕥𝕚𝕔𝕜𝕖𝕣', '', '❓ Mengirimkan Reaction Stiker Ke Pesan Target.'],
+        help: [
+            '⌘ 𝕣𝕖𝕒𝕔𝕥𝕤𝕥𝕚𝕔𝕜𝕖𝕣',
+            '',
+            '❓ Mengirim Stiker Sebagai Balasan (Reaction) Ke Pesan Target.',
+            '❓ Reply Pesan Yang Mau Dikasih Stiker Lalu Kirim Command Ini.',
+            '📌 Contoh: <prefix>reactsticker'
+        ],
         proses: ['⏳ Sedang Memproses Reaction Stiker, Mohon Tunggu Sebentar...'],
         galat: ['⚠️ Terjadi Kesalahan!', 'Silakan Coba Lagi Nanti.']
     }

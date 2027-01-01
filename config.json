@@ -25,7 +25,9 @@
       "AutoRead": false,
       "AutoType": true,
       "AntiSpam": true,
-      "AntiCall": true,
+      "AntiCall": false,
+      "respondspeed": true,
+      "respondtimespeed": "700ms",
       "AntiSpamRateLimit": 5000,
       "Token": {
         "Active": true,
