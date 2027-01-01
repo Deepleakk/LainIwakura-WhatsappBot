@@ -22,7 +22,9 @@ import { balasError, debugAktif, logError } from '../../lib/handler/log.js'
  *  • Tidak pernah menghapus file — file lama yang ada di panel dibiarkan.
  */
 
-const ROOT = dirname(fileURLToPath(new URL('../../', import.meta.url)))
+// new URL('../../', …) sudah menunjuk folder root bot — jangan dirname() lagi
+// (dirname('/home/container/') = '/home' → semua file dianggap tidak ada)
+const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const API = 'https://api.github.com'
 
 /** Folder/file runtime yang ikut disinkron. */
