@@ -1,0 +1,1593 @@
+[
+  {
+    "nama": "mackerel",
+    "bobot": "0.2-1.8Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "pelet",
+    "rarity": 93
+  },
+  {
+    "nama": "sardine",
+    "bobot": "0.2-1.7Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "roti",
+    "rarity": 108
+  },
+  {
+    "nama": "anchovy",
+    "bobot": "0.2-1.6Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "lure",
+    "rarity": 97
+  },
+  {
+    "nama": "herring",
+    "bobot": "0.2-1.9Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "roti",
+    "rarity": 93
+  },
+  {
+    "nama": "tilapia",
+    "bobot": "0.2-1.5Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "worm",
+    "rarity": 100
+  },
+  {
+    "nama": "gourami",
+    "bobot": "0.2-1.4Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "roti",
+    "rarity": 126
+  },
+  {
+    "nama": "roti",
+    "bobot": "0.2-1.4Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 116
+  },
+  {
+    "nama": "nila",
+    "bobot": "0.2-1.9Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "pelet",
+    "rarity": 118
+  },
+  {
+    "nama": "mujair",
+    "bobot": "0.2-1.7Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "golden",
+    "rarity": 122
+  },
+  {
+    "nama": "belanak",
+    "bobot": "0.2-1.6Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "lure",
+    "rarity": 117
+  },
+  {
+    "nama": "kembung",
+    "bobot": "0.2-1.7Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "udang",
+    "rarity": 129
+  },
+  {
+    "nama": "tenggiri",
+    "bobot": "0.2-1.4Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "keju",
+    "rarity": 118
+  },
+  {
+    "nama": "selar",
+    "bobot": "0.2-1.7Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "keju",
+    "rarity": 122
+  },
+  {
+    "nama": "julung",
+    "bobot": "0.2-1.6Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "jangkrik",
+    "rarity": 125
+  },
+  {
+    "nama": "layang",
+    "bobot": "0.2-1.8Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "ikankecil",
+    "rarity": 102
+  },
+  {
+    "nama": "tembang",
+    "bobot": "0.2-1.8Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "pelet",
+    "rarity": 122
+  },
+  {
+    "nama": "teri",
+    "bobot": "0.2-1.9Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "keju",
+    "rarity": 99
+  },
+  {
+    "nama": "bandeng",
+    "bobot": "0.2-1.7Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "keju",
+    "rarity": 109
+  },
+  {
+    "nama": "patin",
+    "bobot": "0.2-1.8Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "golden",
+    "rarity": 113
+  },
+  {
+    "nama": "lele",
+    "bobot": "0.2-1.8Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "roti",
+    "rarity": 96
+  },
+  {
+    "nama": "bawal",
+    "bobot": "0.2-1.6Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "udang",
+    "rarity": 108
+  },
+  {
+    "nama": "gurame",
+    "bobot": "0.2-1.5Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "lure",
+    "rarity": 90
+  },
+  {
+    "nama": "mas",
+    "bobot": "0.2-1.4Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "pelet",
+    "rarity": 91
+  },
+  {
+    "nama": "mujair hitam",
+    "bobot": "0.2-1.5Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "golden",
+    "rarity": 97
+  },
+  {
+    "nama": "betok",
+    "bobot": "0.2-1.9Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "golden",
+    "rarity": 90
+  },
+  {
+    "nama": "sepat",
+    "bobot": "0.2-1.5Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "keju",
+    "rarity": 112
+  },
+  {
+    "nama": "cupang",
+    "bobot": "0.2-1.7Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "roti",
+    "rarity": 95
+  },
+  {
+    "nama": "gupi",
+    "bobot": "0.2-1.4Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "pelet",
+    "rarity": 98
+  },
+  {
+    "nama": "platy",
+    "bobot": "0.2-1.9Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 124
+  },
+  {
+    "nama": "molly",
+    "bobot": "0.2-1.8Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 118
+  },
+  {
+    "nama": "wader",
+    "bobot": "0.2-1.6Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "worm",
+    "rarity": 112
+  },
+  {
+    "nama": "tawes",
+    "bobot": "0.2-1.6Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "pelet",
+    "rarity": 124
+  },
+  {
+    "nama": "udang udang",
+    "bobot": "0.2-1.5Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "worm",
+    "rarity": 107
+  },
+  {
+    "nama": "kepiting kecil",
+    "bobot": "0.2-1.4Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "jangkrik",
+    "rarity": 116
+  },
+  {
+    "nama": "kerang hijau",
+    "bobot": "0.2-1.6Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "lure",
+    "rarity": 120
+  },
+  {
+    "nama": "keong",
+    "bobot": "0.2-1.7Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "ikankecil",
+    "rarity": 96
+  },
+  {
+    "nama": "belut kerdil",
+    "bobot": "0.2-1.4Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 121
+  },
+  {
+    "nama": "gabus",
+    "bobot": "0.2-1.7Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "worm",
+    "rarity": 102
+  },
+  {
+    "nama": "sapu sapu",
+    "bobot": "0.2-1.4Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "lure",
+    "rarity": 118
+  },
+  {
+    "nama": "remora",
+    "bobot": "0.2-1.6Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "lure",
+    "rarity": 111
+  },
+  {
+    "nama": "buntal kecil",
+    "bobot": "0.2-1.5Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "pelet",
+    "rarity": 117
+  },
+  {
+    "nama": "kakap putih",
+    "bobot": "0.2-1.6Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "golden",
+    "rarity": 113
+  },
+  {
+    "nama": "baronang",
+    "bobot": "0.2-1.9Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "roti",
+    "rarity": 103
+  },
+  {
+    "nama": "botana",
+    "bobot": "0.2-1.7Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "lure",
+    "rarity": 124
+  },
+  {
+    "nama": "kambing kambing",
+    "bobot": "0.2-1.6Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 125
+  },
+  {
+    "nama": "kulit pasir",
+    "bobot": "0.2-1.5Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "pelet",
+    "rarity": 123
+  },
+  {
+    "nama": "kakatua",
+    "bobot": "0.2-1.7Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "lure",
+    "rarity": 96
+  },
+  {
+    "nama": "butana",
+    "bobot": "0.2-1.6Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 92
+  },
+  {
+    "nama": "ekor kuning",
+    "bobot": "0.2-1.6Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "keju",
+    "rarity": 121
+  },
+  {
+    "nama": "serinding",
+    "bobot": "0.2-1.8Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "golden",
+    "rarity": 112
+  },
+  {
+    "nama": "gerot gerot",
+    "bobot": "0.2-1.8Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 119
+  },
+  {
+    "nama": "jenggot",
+    "bobot": "0.2-1.7Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "worm",
+    "rarity": 116
+  },
+  {
+    "nama": "lidah",
+    "bobot": "0.2-1.7Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "udang",
+    "rarity": 119
+  },
+  {
+    "nama": "sebelah",
+    "bobot": "0.2-1.6Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "worm",
+    "rarity": 123
+  },
+  {
+    "nama": "pike",
+    "bobot": "1.1-4.9Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "keju",
+    "rarity": 65
+  },
+  {
+    "nama": "bass",
+    "bobot": "1.0-5.2Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 61
+  },
+  {
+    "nama": "trout",
+    "bobot": "1.0-5.0Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 62
+  },
+  {
+    "nama": "carp",
+    "bobot": "0.9-3.8Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "udang",
+    "rarity": 64
+  },
+  {
+    "nama": "catfish",
+    "bobot": "1.0-4.0Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "lure",
+    "rarity": 46
+  },
+  {
+    "nama": "snapper",
+    "bobot": "1.0-5.1Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "golden",
+    "rarity": 46
+  },
+  {
+    "nama": "kerapu",
+    "bobot": "1.0-4.4Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 48
+  },
+  {
+    "nama": "lele dumbo",
+    "bobot": "0.8-3.6Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "worm",
+    "rarity": 66
+  },
+  {
+    "nama": "snakehead",
+    "bobot": "0.9-4.9Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "pelet",
+    "rarity": 45
+  },
+  {
+    "nama": "grouper",
+    "bobot": "0.9-3.7Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "golden",
+    "rarity": 45
+  },
+  {
+    "nama": "jenaha",
+    "bobot": "0.9-4.3Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "lure",
+    "rarity": 49
+  },
+  {
+    "nama": "kakap merah",
+    "bobot": "0.9-3.6Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "udang",
+    "rarity": 67
+  },
+  {
+    "nama": "kakap bambu",
+    "bobot": "1.0-4.5Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "ikankecil",
+    "rarity": 70
+  },
+  {
+    "nama": "kakap timun",
+    "bobot": "1.0-3.7Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "golden",
+    "rarity": 54
+  },
+  {
+    "nama": "tenggiri papan",
+    "bobot": "1.2-4.5Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "lure",
+    "rarity": 39
+  },
+  {
+    "nama": "tongkol",
+    "bobot": "1.2-4.3Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "ikankecil",
+    "rarity": 39
+  },
+  {
+    "nama": "cakalang",
+    "bobot": "1.1-3.7Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "ikankecil",
+    "rarity": 52
+  },
+  {
+    "nama": "madidihang",
+    "bobot": "0.9-4.7Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "roti",
+    "rarity": 61
+  },
+  {
+    "nama": "marlin hitam",
+    "bobot": "1.1-4.3Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "pelet",
+    "rarity": 70
+  },
+  {
+    "nama": "layaran",
+    "bobot": "1.1-3.8Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "lure",
+    "rarity": 53
+  },
+  {
+    "nama": "setuhuk",
+    "bobot": "1.0-3.8Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 49
+  },
+  {
+    "nama": "pedang",
+    "bobot": "1.1-5.2Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "lure",
+    "rarity": 52
+  },
+  {
+    "nama": "todak",
+    "bobot": "0.9-3.6Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "worm",
+    "rarity": 69
+  },
+  {
+    "nama": "hiu martil",
+    "bobot": "0.9-4.6Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "lure",
+    "rarity": 67
+  },
+  {
+    "nama": "pari kembang",
+    "bobot": "1.0-3.8Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "keju",
+    "rarity": 52
+  },
+  {
+    "nama": "pari burung",
+    "bobot": "0.9-3.7Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 51
+  },
+  {
+    "nama": "manyung",
+    "bobot": "1.0-4.9Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "worm",
+    "rarity": 40
+  },
+  {
+    "nama": "sembilang",
+    "bobot": "1.0-3.8Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "lure",
+    "rarity": 63
+  },
+  {
+    "nama": "duri",
+    "bobot": "1.0-3.7Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "worm",
+    "rarity": 55
+  },
+  {
+    "nama": "bawal hitam",
+    "bobot": "1.0-4.5Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "pelet",
+    "rarity": 36
+  },
+  {
+    "nama": "bawal putih",
+    "bobot": "1.1-3.8Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "worm",
+    "rarity": 50
+  },
+  {
+    "nama": "kue",
+    "bobot": "0.9-3.8Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "lure",
+    "rarity": 43
+  },
+  {
+    "nama": "pisang pisang",
+    "bobot": "1.2-4.1Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "roti",
+    "rarity": 41
+  },
+  {
+    "nama": "lencam",
+    "bobot": "1.1-5.0Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "golden",
+    "rarity": 50
+  },
+  {
+    "nama": "biji nangka",
+    "bobot": "0.9-5.1Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "pelet",
+    "rarity": 56
+  },
+  {
+    "nama": "lambai",
+    "bobot": "1.1-4.4Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "jangkrik",
+    "rarity": 53
+  },
+  {
+    "nama": "golok golok",
+    "bobot": "1.2-4.8Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "ikankecil",
+    "rarity": 66
+  },
+  {
+    "nama": "terubuk",
+    "bobot": "1.2-5.2Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "pelet",
+    "rarity": 64
+  },
+  {
+    "nama": "mujaer",
+    "bobot": "1.0-3.7Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 57
+  },
+  {
+    "nama": "gabus putih",
+    "bobot": "0.8-4.1Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "golden",
+    "rarity": 64
+  },
+  {
+    "nama": "tapah",
+    "bobot": "0.8-5.2Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "keju",
+    "rarity": 61
+  },
+  {
+    "nama": "baung",
+    "bobot": "1.0-3.8Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "udang",
+    "rarity": 46
+  },
+  {
+    "nama": "salmon",
+    "bobot": "3.4-11.4Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "worm",
+    "rarity": 16
+  },
+  {
+    "nama": "tuna",
+    "bobot": "3.1-12.9Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "worm",
+    "rarity": 22
+  },
+  {
+    "nama": "tuna mata besar",
+    "bobot": "3.0-14.8Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "keju",
+    "rarity": 11
+  },
+  {
+    "nama": "swordfish",
+    "bobot": "3.0-12.2Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "pelet",
+    "rarity": 17
+  },
+  {
+    "nama": "koi kohaku",
+    "bobot": "2.6-11.1Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "udang",
+    "rarity": 10
+  },
+  {
+    "nama": "koi showa",
+    "bobot": "3.4-12.8Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "keju",
+    "rarity": 12
+  },
+  {
+    "nama": "koi tancho",
+    "bobot": "3.0-15.3Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "golden",
+    "rarity": 8
+  },
+  {
+    "nama": "arwana merah",
+    "bobot": "2.4-15.1Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 18
+  },
+  {
+    "nama": "arwana emas",
+    "bobot": "2.6-15.4Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "udang",
+    "rarity": 16
+  },
+  {
+    "nama": "arwana jardini",
+    "bobot": "2.6-14.5Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "pelet",
+    "rarity": 15
+  },
+  {
+    "nama": "arwana silver",
+    "bobot": "3.6-11.1Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "pelet",
+    "rarity": 10
+  },
+  {
+    "nama": "belida",
+    "bobot": "3.4-12.1Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 14
+  },
+  {
+    "nama": "bilih",
+    "bobot": "3.1-15.5Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "keju",
+    "rarity": 21
+  },
+  {
+    "nama": "pesut air tawar",
+    "bobot": "2.7-11.9Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "jangkrik",
+    "rarity": 17
+  },
+  {
+    "nama": "sidat",
+    "bobot": "2.6-14.0Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "worm",
+    "rarity": 18
+  },
+  {
+    "nama": "julung julung",
+    "bobot": "2.7-11.7Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "udang",
+    "rarity": 22
+  },
+  {
+    "nama": "napoleon",
+    "bobot": "2.7-11.3Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 21
+  },
+  {
+    "nama": "humphead",
+    "bobot": "2.6-12.1Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "roti",
+    "rarity": 17
+  },
+  {
+    "nama": "kerapu tikus",
+    "bobot": "2.4-12.4Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "udang",
+    "rarity": 19
+  },
+  {
+    "nama": "kerapu sunuk",
+    "bobot": "2.6-12.3Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 20
+  },
+  {
+    "nama": "kakap belang",
+    "bobot": "2.6-13.1Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "roti",
+    "rarity": 18
+  },
+  {
+    "nama": "kakap hitam",
+    "bobot": "2.5-13.3Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "golden",
+    "rarity": 14
+  },
+  {
+    "nama": "hiu tikar",
+    "bobot": "2.9-14.2Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "jangkrik",
+    "rarity": 8
+  },
+  {
+    "nama": "hiu paus",
+    "bobot": "2.6-11.3Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "pelet",
+    "rarity": 19
+  },
+  {
+    "nama": "pari manta",
+    "bobot": "2.8-13.5Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "golden",
+    "rarity": 13
+  },
+  {
+    "nama": "pari listrik",
+    "bobot": "2.5-15.5Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "ikankecil",
+    "rarity": 9
+  },
+  {
+    "nama": "mahi mahi",
+    "bobot": "2.6-13.7Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 12
+  },
+  {
+    "nama": "barakuda",
+    "bobot": "3.3-15.0Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "lure",
+    "rarity": 12
+  },
+  {
+    "nama": "baronang seram",
+    "bobot": "3.3-13.0Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "udang",
+    "rarity": 15
+  },
+  {
+    "nama": "bandeng bule",
+    "bobot": "2.6-11.2Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "udang",
+    "rarity": 13
+  },
+  {
+    "nama": "terubuk papan",
+    "bobot": "3.3-11.2Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "jangkrik",
+    "rarity": 17
+  },
+  {
+    "nama": "bream",
+    "bobot": "3.6-12.1Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "golden",
+    "rarity": 15
+  },
+  {
+    "nama": "bass laut",
+    "bobot": "3.3-11.0Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "worm",
+    "rarity": 10
+  },
+  {
+    "nama": "redfish",
+    "bobot": "2.6-13.8Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "lure",
+    "rarity": 18
+  },
+  {
+    "nama": "sheepshead",
+    "bobot": "2.7-13.3Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "keju",
+    "rarity": 22
+  },
+  {
+    "nama": "snook",
+    "bobot": "2.9-13.7Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "worm",
+    "rarity": 16
+  },
+  {
+    "nama": "tarpon",
+    "bobot": "3.2-15.4Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "ikankecil",
+    "rarity": 15
+  },
+  {
+    "nama": "wahoo",
+    "bobot": "3.6-13.7Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "jangkrik",
+    "rarity": 14
+  },
+  {
+    "nama": "amberjack",
+    "bobot": "3.2-13.4Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "ikankecil",
+    "rarity": 13
+  },
+  {
+    "nama": "megalodon",
+    "bobot": "8.8-60.4Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "lure",
+    "rarity": 4
+  },
+  {
+    "nama": "coelacanth",
+    "bobot": "10.1-65.6Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "jangkrik",
+    "rarity": 4
+  },
+  {
+    "nama": "arapaima",
+    "bobot": "9.1-63.2Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "worm",
+    "rarity": 3
+  },
+  {
+    "nama": "sturgeon",
+    "bobot": "8.1-56.9Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "golden",
+    "rarity": 5
+  },
+  {
+    "nama": "beluga sturgeon",
+    "bobot": "10.2-54.1Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 1
+  },
+  {
+    "nama": "paddlefish",
+    "bobot": "10.9-57.6Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "golden",
+    "rarity": 4
+  },
+  {
+    "nama": "garfish",
+    "bobot": "9.6-59.1Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "keju",
+    "rarity": 3
+  },
+  {
+    "nama": "alligator gar",
+    "bobot": "11.5-70.5Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "lure",
+    "rarity": 1
+  },
+  {
+    "nama": "arowana super red",
+    "bobot": "9.4-66.8Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "roti",
+    "rarity": 5
+  },
+  {
+    "nama": "arowana siluk",
+    "bobot": "10.3-69.6Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "worm",
+    "rarity": 4
+  },
+  {
+    "nama": "arowana banjar",
+    "bobot": "11.2-69.4Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "lure",
+    "rarity": 4
+  },
+  {
+    "nama": "arowana irs",
+    "bobot": "10.0-66.8Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "pelet",
+    "rarity": 3
+  },
+  {
+    "nama": "electric eel",
+    "bobot": "10.0-77.0Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "ikankecil",
+    "rarity": 5
+  },
+  {
+    "nama": "oarfish",
+    "bobot": "11.1-62.3Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "pelet",
+    "rarity": 5
+  },
+  {
+    "nama": "giant grouper",
+    "bobot": "9.2-61.8Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "pelet",
+    "rarity": 3
+  },
+  {
+    "nama": "bluefin tuna",
+    "bobot": "9.7-76.5Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "jangkrik",
+    "rarity": 3
+  },
+  {
+    "nama": "giant trevally",
+    "bobot": "11.0-70.3Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "keju",
+    "rarity": 3
+  },
+  {
+    "nama": "dogtooth tuna",
+    "bobot": "11.5-61.9Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "roti",
+    "rarity": 3
+  },
+  {
+    "nama": "pacific halibut",
+    "bobot": "10.4-61.4Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "golden",
+    "rarity": 1
+  },
+  {
+    "nama": "goliath grouper",
+    "bobot": "8.9-59.2Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "worm",
+    "rarity": 3
+  },
+  {
+    "nama": "chinook salmon",
+    "bobot": "9.0-71.6Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 4
+  },
+  {
+    "nama": "sawfish",
+    "bobot": "10.2-55.2Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "udang",
+    "rarity": 3
+  },
+  {
+    "nama": "great white",
+    "bobot": "8.3-67.5Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "golden",
+    "rarity": 5
+  },
+  {
+    "nama": "whale shark",
+    "bobot": "8.3-64.1Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "ikankecil",
+    "rarity": 4
+  },
+  {
+    "nama": "megamouth",
+    "bobot": "9.1-66.4Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "jangkrik",
+    "rarity": 5
+  },
+  {
+    "nama": "vampire squid",
+    "bobot": "10.7-61.7Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "ikankecil",
+    "rarity": 3
+  },
+  {
+    "nama": "giant squid",
+    "bobot": "11.8-55.1Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "lure",
+    "rarity": 5
+  },
+  {
+    "nama": "colossal squid",
+    "bobot": "10.5-54.2Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "worm",
+    "rarity": 5
+  },
+  {
+    "nama": "sunfish",
+    "bobot": "10.8-76.0Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "lure",
+    "rarity": 5
+  },
+  {
+    "nama": "ocean sunfish",
+    "bobot": "8.3-76.6Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "ikankecil",
+    "rarity": 4
+  },
+  {
+    "nama": "humpback anglerfish",
+    "bobot": "11.5-59.5Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "jangkrik",
+    "rarity": 2
+  },
+  {
+    "nama": "goblin shark",
+    "bobot": "11.5-62.3Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 2
+  },
+  {
+    "nama": "frilled shark",
+    "bobot": "10.6-73.4Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 5
+  },
+  {
+    "nama": "leafy seadragon",
+    "bobot": "9.1-58.4Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "ikankecil",
+    "rarity": 5
+  },
+  {
+    "nama": "loreng",
+    "bobot": "0.2-1.4Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 123
+  },
+  {
+    "nama": "beloso",
+    "bobot": "0.2-1.9Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "worm",
+    "rarity": 118
+  },
+  {
+    "nama": "petek",
+    "bobot": "0.2-1.8Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "keju",
+    "rarity": 128
+  },
+  {
+    "nama": "gerot",
+    "bobot": "0.2-1.8Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "udang",
+    "rarity": 110
+  },
+  {
+    "nama": "jenggot putih",
+    "bobot": "0.2-1.4Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 100
+  },
+  {
+    "nama": "kaca kaca",
+    "bobot": "0.2-1.4Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "udang",
+    "rarity": 107
+  },
+  {
+    "nama": "tembang jantan",
+    "bobot": "0.2-1.8Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "keju",
+    "rarity": 124
+  },
+  {
+    "nama": "sembilang kecil",
+    "bobot": "0.2-1.7Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "worm",
+    "rarity": 116
+  },
+  {
+    "nama": "lidah pasir",
+    "bobot": "0.2-1.9Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "pelet",
+    "rarity": 100
+  },
+  {
+    "nama": "sebelah kuning",
+    "bobot": "0.2-1.7Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "udang",
+    "rarity": 121
+  },
+  {
+    "nama": "buntal pisang",
+    "bobot": "0.2-1.6Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "udang",
+    "rarity": 114
+  },
+  {
+    "nama": "kakap merah kecil",
+    "bobot": "0.2-1.8Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 93
+  },
+  {
+    "nama": "serinding batu",
+    "bobot": "0.2-1.5Kg",
+    "price": "0.2-1.6",
+    "umpanfavorit": "pelet",
+    "rarity": 119
+  },
+  {
+    "nama": "kakap putih besar",
+    "bobot": "0.9-3.7Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 65
+  },
+  {
+    "nama": "bandeng besar",
+    "bobot": "0.8-3.8Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "udang",
+    "rarity": 36
+  },
+  {
+    "nama": "tenggiri bunga",
+    "bobot": "1.1-3.6Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "jangkrik",
+    "rarity": 51
+  },
+  {
+    "nama": "tongkol hitam",
+    "bobot": "1.2-4.5Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "jangkrik",
+    "rarity": 38
+  },
+  {
+    "nama": "cakalang putih",
+    "bobot": "1.1-4.4Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "lure",
+    "rarity": 38
+  },
+  {
+    "nama": "madidihang kecil",
+    "bobot": "0.8-4.5Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "roti",
+    "rarity": 67
+  },
+  {
+    "nama": "layaran kecil",
+    "bobot": "1.0-4.2Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "worm",
+    "rarity": 43
+  },
+  {
+    "nama": "pari tukik",
+    "bobot": "0.9-4.3Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "udang",
+    "rarity": 46
+  },
+  {
+    "nama": "hiu bambu",
+    "bobot": "1.1-3.7Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "jangkrik",
+    "rarity": 44
+  },
+  {
+    "nama": "hiu karang",
+    "bobot": "1.0-5.1Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "keju",
+    "rarity": 68
+  },
+  {
+    "nama": "kerapu muatan",
+    "bobot": "1.0-4.7Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "keju",
+    "rarity": 44
+  },
+  {
+    "nama": "kerapu bunga",
+    "bobot": "0.9-4.2Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "worm",
+    "rarity": 58
+  },
+  {
+    "nama": "bawal totol",
+    "bobot": "1.2-5.0Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "ikankecil",
+    "rarity": 40
+  },
+  {
+    "nama": "kue laut",
+    "bobot": "1.0-4.8Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "pelet",
+    "rarity": 35
+  },
+  {
+    "nama": "lencam merah",
+    "bobot": "0.9-4.8Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "pelet",
+    "rarity": 67
+  },
+  {
+    "nama": "kakatua merah",
+    "bobot": "1.1-5.0Kg",
+    "price": "1.1-4.6",
+    "umpanfavorit": "udang",
+    "rarity": 36
+  },
+  {
+    "nama": "tuna sirip biru",
+    "bobot": "2.6-14.7Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 10
+  },
+  {
+    "nama": "tuna sirip kuning",
+    "bobot": "3.5-13.2Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "pelet",
+    "rarity": 8
+  },
+  {
+    "nama": "salmon king",
+    "bobot": "3.2-13.8Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "golden",
+    "rarity": 19
+  },
+  {
+    "nama": "salmon atlantik",
+    "bobot": "2.5-10.9Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "roti",
+    "rarity": 17
+  },
+  {
+    "nama": "trout laut",
+    "bobot": "3.0-11.7Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "worm",
+    "rarity": 9
+  },
+  {
+    "nama": "kerapu raksasa",
+    "bobot": "3.3-13.1Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "udang",
+    "rarity": 15
+  },
+  {
+    "nama": "napoleon wrasse",
+    "bobot": "3.2-11.4Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "worm",
+    "rarity": 21
+  },
+  {
+    "nama": "mahi mahi biru",
+    "bobot": "2.5-11.5Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "udang",
+    "rarity": 21
+  },
+  {
+    "nama": "barakuda besar",
+    "bobot": "3.0-12.3Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "roti",
+    "rarity": 17
+  },
+  {
+    "nama": "snook putih",
+    "bobot": "2.6-11.5Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "keju",
+    "rarity": 17
+  },
+  {
+    "nama": "tarpon atlantik",
+    "bobot": "2.9-11.1Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "ikankecil",
+    "rarity": 22
+  },
+  {
+    "nama": "wahoo besar",
+    "bobot": "3.5-11.1Kg",
+    "price": "3.5-15.0",
+    "umpanfavorit": "ikankecil",
+    "rarity": 15
+  },
+  {
+    "nama": "whale shark besar",
+    "bobot": "10.6-57.0Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "golden",
+    "rarity": 4
+  },
+  {
+    "nama": "megalodon putih",
+    "bobot": "8.1-59.7Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "golden",
+    "rarity": 5
+  },
+  {
+    "nama": "coelacanth langka",
+    "bobot": "8.2-58.0Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "worm",
+    "rarity": 4
+  },
+  {
+    "nama": "arapaima raksasa",
+    "bobot": "8.5-74.9Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "worm",
+    "rarity": 1
+  },
+  {
+    "nama": "sturgeon putih",
+    "bobot": "8.1-56.3Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "golden",
+    "rarity": 4
+  },
+  {
+    "nama": "oarfish raksasa",
+    "bobot": "9.6-64.1Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "lure",
+    "rarity": 2
+  },
+  {
+    "nama": "sunfish raksasa",
+    "bobot": "9.1-77.1Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "ikankecil",
+    "rarity": 3
+  },
+  {
+    "nama": "giant squid ungu",
+    "bobot": "9.5-58.8Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "cacingdarah",
+    "rarity": 4
+  },
+  {
+    "nama": "vampire squid besar",
+    "bobot": "8.4-74.7Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "udang",
+    "rarity": 1
+  },
+  {
+    "nama": "goblin shark hitam",
+    "bobot": "9.3-74.7Kg",
+    "price": "14.0-90.0",
+    "umpanfavorit": "lure",
+    "rarity": 2
+  },
+  {
+    "nama": "iwak tempek",
+    "bobot": "0.1-9999999Kg",
+    "price": "0-0",
+    "umpanfavorit": "golden",
+    "anomali": true,
+    "butuhUmpan": "golden",
+    "rarity": 1
+  },
+  {
+    "nama": "sepatu",
+    "bobot": "0.4-1.2Kg",
+    "price": "0-0",
+    "umpanfavorit": "",
+    "sampah": true
+  },
+  {
+    "nama": "botol",
+    "bobot": "0.2-0.7Kg",
+    "price": "0-0",
+    "umpanfavorit": "",
+    "sampah": true
+  },
+  {
+    "nama": "kaleng",
+    "bobot": "0.1-0.5Kg",
+    "price": "0-0",
+    "umpanfavorit": "",
+    "sampah": true
+  },
+  {
+    "nama": "plastik",
+    "bobot": "0.1-0.4Kg",
+    "price": "0-0",
+    "umpanfavorit": "",
+    "sampah": true
+  },
+  {
+    "nama": "sandal-jepit",
+    "bobot": "0.2-0.6Kg",
+    "price": "0-0",
+    "umpanfavorit": "",
+    "sampah": true
+  },
+  {
+    "nama": "karung",
+    "bobot": "0.3-1.5Kg",
+    "price": "0-0",
+    "umpanfavorit": "",
+    "sampah": true
+  }
+]

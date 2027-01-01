@@ -1,0 +1,93 @@
+{
+  "ConfigBot": {
+    "Bot": {
+      "Name": "Lain Iwakura!",
+      "PairingNumber": "6285871074338",
+      "sessionId": "lainiwakura",
+      "Owner": ["6282130048510", "6289530466289"],
+      "Prefix": [";;", "!!!", "✦"]
+    },
+    "Sticker": {
+      "author": "Sticker Maker ☘️",
+      "packname": "Lain Iwakura"
+    },
+    "community": {
+      "botLink": "https://bot.the7souls.my.id",
+      "linkName": "Lain Iwakura Bots",
+      "newsletterId": "120363425483651888@newsletter",
+      "newsletterName": "🌱 Lain Iwakura",
+      "linkch": "https://whatsapp.com/channel/0029Vb7Lt0TJf05havtyPv1s"
+    },
+    "Settings": {
+      "Antibug": true,
+      "Mode": "public",
+      "PremiumSystem": true,
+      "AutoRead": false,
+      "AutoType": true,
+      "AntiSpam": true,
+      "AntiCall": true,
+      "AntiSpamRateLimit": 5000,
+      "Token": {
+        "Active": true,
+        "DailyReset": true,
+        "User": 500,
+        "Premium": 1000,
+        "Owner": -1
+      },
+      "TokenResetTime": "00:00",
+      "autoreactsw": false,
+      "autoreactswemoji": "✨",
+      "autoreactjoinandout": true,
+      "autoreactjoinandoutemoji": "👋",
+      "autoread": false,
+      "Similarity": false,
+      "autoretry": 5,
+      "levelupnotif": false,
+      "AntibugOutgoing": false,
+      "AntibugNotify": false,
+      "BlockOnBug": true,
+      "SwbotMaxSeconds": 90,
+      "SwbotFrameFps": 1,
+      "SwbotFrameMax": 600,
+      "SwbotDelayMin": 1000,
+      "SwbotDelayMax": 2000,
+      "SwbotFrameDedupe": false,
+      "Terminal": true,
+      "AfterRead": true,
+      "PollImgDiag": true,
+      "swdebug": true,
+      "OnlyGroup": true,
+      "Debug": false,
+      "OnlyPrivate": false
+    },
+    "Store": {
+      "messages": "sqlite",
+      "threads": "sqlite",
+      "contacts": "sqlite"
+    },
+    "ApiKeys": {
+      "VirusTotal": "b92adc158b410cba2fe9d59b5efbcdea2e956e2ad79bcb69b57c2100d3e24348"
+    }
+  },
+  "menuType": "4",
+  "replyType": "9",
+  "cateType": "3",
+  "path": {
+    "landscape1": "assets/image/LainLandscape1.jpg",
+    "landscape2": "assets/image/LainLandscape2.jpg",
+    "landscape3": "assets/image/LainLandscape3.jpg",
+    "sticker": "assets/image/sticker.png",
+    "audio": "assets/audio/Lain.mp3",
+    "video": "assets/video/lain.mp4",
+    "shuffle1": "assets/image/Shuffle/LainS1.jpg",
+    "shuffle2": "assets/image/Shuffle/LainS2.jpg",
+    "shuffle3": "assets/image/Shuffle/LainS3.jpg",
+    "shuffle4": "assets/image/Shuffle/LainS4.jpg",
+    "shuffle5": "assets/image/Shuffle/LainS5.jpg"
+  },
+  "update": {
+    "repo": "Deepleakk/LainIwakura-WhatsappBot",
+    "branch": "main",
+    "token": ""
+  }
+}

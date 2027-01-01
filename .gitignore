@@ -1,0 +1,39 @@
+# Kredensial — JANGAN pernah masuk git
+cookies.txt
+.ffbin/cookies.txt
+database/cookies.txt
+secrets/
+.env
+.env.*
+*.pem
+*.key
+auth_info*
+
+# Binary hasil unduhan (ukuran gede, platform-specific)
+.ffbin/yt-dlp
+.ffbin/ffmpeg
+.ffbin/ffprobe
+
+# Runtime
+node_modules/
+tmp/
+database/
+.ffbin/
+.npm/
+.alp/
+
+# Data runtime yang tinggal di dalam folder kode
+lib/autoai/history/
+lib/autoai/persona/
+commands/owner/database/
+
+# Self-patch (session key Claude nempel di file ini) — JANGAN pernah masuk git
+lib/scraper/claude-chat.js
+
+# Binary gede platform-specific
+lib/scraper/bin/curl-impersonate-*
+
+# Tooling lokal + backup
+agent-helper/
+*.zip
+notes.md

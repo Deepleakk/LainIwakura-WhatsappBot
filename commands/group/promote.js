@@ -1,0 +1,57 @@
+
+import { resolveTargets } from '../../lib/handler/gctarget.js'
+import { cleanId } from '../../lib/handler/lid-cache.js'
+import { isBotItself } from '../../lib/handler/botself.js'
+import { balasError, debugAktif, logError } from '../../lib/handler/log.js'
+
+async function run(msg, helper) {
+    await msg.react('⏳').catch(() => {})
+    try {
+        const targets = await resolveTargets(msg)
+        if (!targets?.length) {
+            await msg.react('❌').catch(() => {})
+            return msg.reply(`Pakai: ${msg.prefix}promote <reply | tag | nomor>`)
+        }
+        if (targets.some((t) => isBotItself(msg.client, t))) {
+            await msg.react('⛔').catch(() => {})
+            return msg.reply('⛔ Bot tidak bisa di-promote.')
+        }
+        const results = await msg.client.group.promoteParticipants(msg.from, targets)
+        const lines = (results ?? []).map(r => `  — ${cleanId(r.jid ?? '')}: ${r.status ?? r.code ?? '?'}`)
+        await msg.reply(`✅ *PROMOTE ${targets.length} target:*
+${lines.join('\n')}`)
+        await msg.react('✅').catch(() => {})
+    } catch (err) {
+        if (debugAktif()) logError('promote', err)
+        await msg.react('❌').catch(() => {})
+        await msg.reply(balasError(msg, 'promote', err)).catch(() => {})
+    }
+}
+
+export async function command() {
+    const data = {
+        Token: 0,
+        Name: ['promote'],
+        Alias: [],
+        Category: ['group'],
+        Owner: false,
+        Admin: true,
+        BotAdmin: true,
+        Premium: false,
+        Active: true,
+        onlyGroup: true,
+        onlyPrivate: false
+    }
+
+    const helper = {
+        help: [
+            '\u2318 promote',
+            '',
+            '\u2753 Gunakan ;;promote <nomor|reply> Untuk Mengangkat Member Menjadi Admin'
+        ],
+        proses: ['\u23f3 Sedang Memproses, Mohon Tunggu Sebentar...'],
+        galat: ['\u26a0\ufe0f Terjadi Kesalahan!', 'Silakan Coba Lagi Nanti.']
+    }
+
+    return { data, helper, run: (msg) => run(msg, helper) }
+}

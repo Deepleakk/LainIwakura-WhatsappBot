@@ -1,0 +1,8 @@
+[
+  { "nama": "devrod", "harga": 0, "batasBobot": -1, "dev": true, "desk": "batas bobot infinite" },
+  { "nama": "kayu-butut", "harga": 0, "batasBobot": 5, "desk": "kayu nemu di sungai" },
+  { "nama": "rotan-melengkung", "harga": 450, "batasBobot": 9, "desk": "lentur tapi galak" },
+  { "nama": "karbon-bayangan", "harga": 1500, "batasBobot": 14, "desk": "ringan, nggak kelihatan" },
+  { "nama": "titanium-neraka", "harga": 4200, "batasBobot": 25, "desk": "buat monster dasar laut" },
+  { "nama": "galah-bintang", "harga": 12000, "batasBobot": 999, "desk": "dipinjem dari langit" }
+]

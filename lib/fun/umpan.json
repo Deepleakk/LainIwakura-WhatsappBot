@@ -1,0 +1,13 @@
+[
+  { "nama": "devbait", "harga": 0, "kualitas": 9, "hoki": 90, "dev": true },
+  { "nama": "worm", "harga": 25, "kualitas": 1, "hoki": 12 },
+  { "nama": "roti", "harga": 30, "kualitas": 1, "hoki": 8 },
+  { "nama": "jangkrik", "harga": 35, "kualitas": 2, "hoki": 18 },
+  { "nama": "pelet", "harga": 40, "kualitas": 2, "hoki": 15 },
+  { "nama": "cacingdarah", "harga": 55, "kualitas": 3, "hoki": 24 },
+  { "nama": "udang", "harga": 70, "kualitas": 3, "hoki": 30 },
+  { "nama": "ikankecil", "harga": 95, "kualitas": 4, "hoki": 38 },
+  { "nama": "lure", "harga": 120, "kualitas": 4, "hoki": 45 },
+  { "nama": "keju", "harga": 150, "kualitas": 4, "hoki": 52 },
+  { "nama": "golden", "harga": 300, "kualitas": 5, "hoki": 70 }
+]
