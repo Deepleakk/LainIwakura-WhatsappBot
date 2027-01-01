@@ -76,7 +76,7 @@ function fmtNilai(kunci, v) {
 }
 
 /** Baris tabel dari satu objek ffprobe — SEMUA kunci ikut, prioritas duluan. */
-function barisDari(obj, prioritas = []) {
+function barisDari(obj, prioritas = [], lewati = []) {
     const rows = []
     const keys = Object.keys(obj || {})
     const urut = [
@@ -84,6 +84,7 @@ function barisDari(obj, prioritas = []) {
         ...keys.filter((k) => !prioritas.includes(k))
     ]
     for (const k of urut) {
+        if (lewati.includes(k)) continue
         const v = obj[k]
         if (v == null || v === '') continue
         if (typeof v === 'object' && !Array.isArray(v)) {
@@ -214,8 +215,22 @@ async function run(msg, helper) {
                 tipe === 'VIDEO' ? PRIORITAS_VIDEO :
                 tipe === 'AUDIO' ? PRIORITAS_AUDIO :
                 PRIORITAS_LAIN
-            rows = rows.concat(barisDari(s, prioritas))
+            // side_data_list dirender terpisah di bawah (tabel rapi, bukan JSON padat)
+            rows = rows.concat(barisDari(s, prioritas, ['side_data_list']))
             tambahKategori(rich, judul, rows)
+
+            // side data per stream — HDR / Dolby Vision / spherical / dst
+            if (Array.isArray(s.side_data_list) && s.side_data_list.length) {
+                const sd = []
+                for (const [i2, sdItem] of s.side_data_list.entries()) {
+                    for (const [k2, v2] of Object.entries(sdItem || {})) {
+                        if (v2 == null || v2 === '') continue
+                        sd.push([`${i2 + 1}. ${k2}`, fmtNilai(k2, v2)])
+                    }
+                }
+                tambahKategori(rich, `📡 *SIDE DATA · STREAM #${idx}*`, sd,
+                    ['Sisi data', 'Nilai'])
+            }
         }
 
         // 3) CHAPTERS — kalau ada
