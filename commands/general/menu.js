@@ -10,9 +10,11 @@ import { getConfig } from '../../lib/handler/session-config.js'
 import pkg from '../../package.json' with { type: 'json' }
 import { commands as cmdRegistry } from '../../lib/handler/commandLoader.js'
 import { nsfwBoleh, kategoriDisembunyikan } from '../../lib/handler/nsfw.js'
-import { findByNumber } from '../../lib/handler/lid-cache.js'
+import { findByNumber, numberToLid, getUserLevel, expToNextLevel } from '../../lib/handler/lid-cache.js'
 import { getUser } from '../../lib/handler/fetchuser.js'
 import { getOwnerNumbers } from '../../lib/handler/owner-store.js'
+import { getGroup, isGroupAdmin } from '../../lib/handler/groupfetch.js'
+import { formatKoin, getKoin } from '../../lib/function/koin.js'
 import { balasError, buildErrorReport, debugAktif, logBox, logError } from '../../lib/handler/log.js'
 import { withRetry } from '../../lib/function/retry.js'
 import { NativeCarousel } from '../../lib/function/messagebuilder.js'
@@ -36,6 +38,35 @@ function jumlahCore() {
     return '?'
 }
 
+function infoCpu() {
+    let model = ''
+    let mhz = 0
+    let threads = 0
+    try {
+        const info = readFileSync('/proc/cpuinfo', 'utf8')
+        const modelM = info.match(/^(?:model name|Hardware|Processor)\s*:\s*(.+)$/mi)
+        if (modelM) model = modelM[1].trim().replace(/\s+/g, ' ')
+        const mhzList = [...info.matchAll(/^cpu MHz\s*:\s*([\d.]+)/gmi)]
+            .map((m) => Number(m[1]))
+            .filter((n) => Number.isFinite(n) && n > 0)
+        if (mhzList.length) mhz = Math.max(...mhzList)
+        const proc = (info.match(/^processor\s*:/gm) ?? []).length
+        if (proc > 0) threads = proc
+    } catch { }
+    try {
+        const cpus = os.cpus() ?? []
+        if (!model && cpus[0]?.model) model = String(cpus[0].model).trim().replace(/\s+/g, ' ')
+        if (!mhz && cpus[0]?.speed) mhz = Number(cpus[0].speed)
+        if (!threads && cpus.length) threads = cpus.length
+    } catch { }
+    const nCore = jumlahCore()
+    return {
+        model: model || '?',
+        mhz: mhz > 0 ? `${Math.round(mhz)} MHz` : '?',
+        threads: threads > 0 ? threads : (Number.isFinite(Number(nCore)) ? Number(nCore) : '?')
+    }
+}
+
 async function susunBarisSistem(msg, botName) {
     const config = getConfig()
     const fmtUp = (det) => {
@@ -47,7 +78,6 @@ async function susunBarisSistem(msg, botName) {
 
     let level = { level: 0, exp: 0 }
     try {
-        const { getUserLevel } = await import('../../lib/handler/lid-cache.js')
         for (const k of [msg.senderNumber, msg.senderBare, msg.senderLid].filter(Boolean)) {
             const d = getUserLevel(k)
             if (d && ((d.level ?? 0) > (level.level ?? 0) ||
@@ -63,6 +93,8 @@ async function susunBarisSistem(msg, botName) {
         token = u?.Token === -1 ? '∞' : String(u?.Token ?? '-')
     } catch { }
 
+    const cpu = infoCpu()
+
     return [
         ['Name', botName],
         ['Mode', String(config?.ConfigBot?.Settings?.Mode ?? 'public')],
@@ -72,11 +104,96 @@ async function susunBarisSistem(msg, botName) {
         ['Node', process.version],
         ['Core', `${jumlahCore()} Core`],
         ['RAM', `${gb(os.totalmem() - os.freemem())}/${gb(os.totalmem())} GB`],
+        ['MHz', cpu.mhz],
         ['Kernel', os.release()],
+        ['Architecture', os.arch()],
+        ['CPU', cpu.model],
+        ['Threads', String(cpu.threads)],
         ['Level', String(level.level ?? 0)],
         ['Experience', String(level.exp ?? 0)],
         ['Token', token]
     ]
+}
+
+/**
+ * Baris informasi user (selengkap kartu profile.js) buat tabel "User Information"
+ * di menu type 4. Semua bagian rawan dibungkus try/catch supaya satu data
+ * hilang nggak bikin menu gagal total.
+ */
+async function susunBarisUser(msg, { uname = '', isOwnerNum = false, e = null } = {}) {
+    const yn = (v) => (v ? '✅' : '❌')
+    const number = String(msg.senderNumber || '').replace(/\D/g, '')
+    const lid = String(msg.senderLid || '').replace(/\D/g, '') || numberToLid(number) || ''
+    const name = e?.name || findByNumber(number)?.name || msg.pushName || uname || '-'
+    const isOwner = e?.owner === true || !!isOwnerNum || msg.isOwner === true
+
+    let isAdmin = false
+    if (msg.isGroup) {
+        try {
+            isAdmin = await isGroupAdmin(msg.client, msg.from, lid || undefined, msg.senderBare || number || lid)
+                .catch(() => false)
+        } catch { isAdmin = false }
+    }
+    const role = isOwner ? 'Owner' : (isAdmin ? 'Admin Grup' : (e?.Premium ? 'Premium' : 'User'))
+
+    const meJid = String(msg.client?.auth?.credentials?.meJid ?? '')
+    const mDev = /^(\d+):(\d+)@/.exec(meJid)
+    const deviceId = mDev ? mDev[2] : ''
+    const fullJid = meJid || (lid ? `${lid}@lid` : (number ? `${number}@s.whatsapp.net` : '-'))
+
+    let level = 0
+    let exp = 0
+    let expNext = 0
+    try {
+        const lv = getUserLevel(lid || number) || {}
+        level = Number(lv.level ?? 0)
+        exp = Number(lv.exp ?? 0)
+    } catch { }
+    try { expNext = Number(expToNextLevel(level, exp)) || 0 } catch { }
+
+    let koinUser = 0
+    try { koinUser = getKoin(number || lid) } catch { }
+
+    const baris = [
+        ['Nomor', number ? `+${number}` : '-'],
+        ['LID', lid || '-'],
+        ['JID', fullJid],
+        ['Nama', name],
+        ['Role', role],
+        ['Level', expNext ? `${level} · ${exp}/${exp + expNext} Exp` : String(level)],
+        ['Koin', formatKoin(koinUser)],
+        ['Token', String(e?.Token ?? 0)],
+        ['Premium', yn(e?.Premium === true)],
+        ['Owner', yn(isOwner)],
+        ['Admin', msg.isGroup ? yn(isAdmin) : '-'],
+        ['Status', e?.Banned === true ? 'Banned' : 'Aktif']
+    ]
+
+    if (msg.isGroup) {
+        try {
+            const g = getGroup(msg.from)
+            baris.push(['Grup', g?.Subject || '-'])
+            baris.push(['Member', String(g?.Size ?? '?')])
+            baris.push(['Mode', String(g?.AddressingMode || '?')])
+        } catch { }
+    }
+
+    try {
+        const rodAktif = String(e?.rod ?? (e?.owner === true ? 'devrod' : 'kayu-butut'))
+        const umpanAktif = String(e?.bait ?? (e?.owner === true ? 'devbait' : '-'))
+        const stokUmpan = (e?.umpan && typeof e.umpan === 'object')
+            ? Object.entries(e.umpan)
+                .filter(([, n]) => Number(n) > 0)
+                .map(([n, j]) => `${n} ${j}`)
+                .join(', ')
+            : ''
+        baris.push(['Rod', rodAktif])
+        baris.push(['Umpan', umpanAktif])
+        if (stokUmpan) baris.push(['Stok Umpan', stokUmpan])
+    } catch { }
+
+    if (deviceId) baris.push(['Device', deviceId])
+    return baris
 }
 
 const rand = (arr) => arr[Math.floor(Math.random() * arr.length)]
@@ -255,6 +372,7 @@ async function run(msg, helper) {
                 const { kirimMenuEnvelope, siapkanFotoKategori } = await import('../../lib/function/menu-native.js')
 
                 const commands = {}
+                const help = {}
                 const seenKat = new Set()
                 for (const [, c] of cmdRegistry) {
                     const m = c?.meta
@@ -262,18 +380,33 @@ async function run(msg, helper) {
                     seenKat.add(m)
                     const cat = (m.Category?.[0] || 'lain').toLowerCase()
                     if (!(cat in catCount)) continue
+                    const names = [...new Set((m.Name ?? []).map(String).filter(Boolean))]
                     commands[cat] = [...new Set([
                         ...(commands[cat] ?? []),
-                        ...(m.Name ?? []).map(String).filter(Boolean)
+                        ...names
                     ])]
+                    if (Array.isArray(c?.help) && c.help.length) {
+                        for (const n of names) help[n.toLowerCase()] = c.help
+                    }
                 }
 
                 const daftarKat = Object.keys(catCount).sort()
-                const fotoBase64 = await siapkanFotoKategori(daftarKat.length)
+                // Data help ikut masuk HTML sheet → kecilkan budget foto supaya
+                // total dokumen tetap di bawah BATAS_HTML (200 KB).
+                const ukuranHelp = Buffer.byteLength(JSON.stringify(help), 'utf8')
+                const perkiraanLain = Math.ceil(ukuranHelp * 1.7) + 37_000
+                const budgetFoto = Math.max(12_000, Math.min(168_000, 195_000 - perkiraanLain))
+                const fotoBase64 = await siapkanFotoKategori(daftarKat.length, { budgetBytes: budgetFoto })
                 const cover = await readFile(pathAset('landscape1')).catch(() => null)
                 const audioMenu = await readFile(pathAset('audio')).catch(() => null)
+                const produkBuffer = await readFile(pathAset('shuffle1')).catch(() => null)
+                const dokumenCoverBuffer = await readFile(pathAset('landscape2')).catch(() => null)
 
                 const tabelInfo = await susunBarisSistem(msg, botName)
+                const tabelUser = await susunBarisUser(msg, { uname, isOwnerNum, e: u })
+                const community = config?.ConfigBot?.community ?? {}
+                const produkUrl = String(community.botLink || '').trim() ||
+                    (pn ? `https://wa.me/${pn}` : 'https://wa.me/')
                 const quotedMenu = msg.key
                     ? {
                         id: msg.key.id,
@@ -290,12 +423,23 @@ async function run(msg, helper) {
                         prefix: String(msg.prefix ?? '').trim() || ';;',
                         kategori: daftarKat,
                         tabel: tabelInfo,
+                        userTabel: tabelUser,
                         coverBuffer: cover,
                         audioBuffer: audioMenu,
                         audioMimetype: 'audio/mpeg',
                         judulAudio: `${botName} Audio`,
                         fotoBase64,
                         commands,
+                        help,
+                        produk: {
+                            title: `${botName} Menu`,
+                            brand: botName,
+                            price: 'Free',
+                            sale_price: 'Free',
+                            url: produkUrl
+                        },
+                        produkBuffer,
+                        dokumenCoverBuffer,
                         quoted: quotedMenu
                     }), { delayMs: 1500, label: 'menu type4 envelope' })
                     await msg.react('✅').catch(() => {})
