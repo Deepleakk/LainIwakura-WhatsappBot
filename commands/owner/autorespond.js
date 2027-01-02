@@ -1,6 +1,6 @@
 import { balasError, debugAktif, logError } from '../../lib/handler/log.js'
 import {
-    bacaAutorespond, tulisAutorespond, normalisasi, simpanMediaAutorespond
+    bacaAutorespond, tulisAutorespond, normalisasi
 } from '../../lib/handler/autorespond.js'
 import { ambilMedia, unduhMedia } from '../../lib/function/convert-media.js'
 
@@ -12,8 +12,9 @@ import { ambilMedia, unduhMedia } from '../../lib/function/convert-media.js'
  *   .autorespond -text:hello -respond:haii          (teks doang)
  *   .autorespond -text:hello -respond:haii          (REPLY sticker/video/gambar/audio/gif)
  *   .autorespond -text:bot                           (REPLY sticker/media doang, tanpa teks)
- *                                                 → media disimpan LOKAL di
- *                                                   database/autorespond-media (tanpa catbox)
+ *     → kalau ada media yang di-reply, field `respond` diisi BUFFER media (base64),
+ *       `media` cuma metadata kecil { jenis, mime }; tidak ada upload catbox,
+ *       tidak ada file/folder tambahan. Teks `-respond:` (opsional) jadi caption.
  *   .autorespond list
  *   .autorespond del <text>
  *   .autorespond delall
@@ -49,8 +50,9 @@ async function run(msg, helper) {
             await msg.react(daftar.length ? '✅' : '🫥').catch(() => {})
             if (!daftar.length) return msg.reply('📭 Belum ada autorespond yang diset.')
             const baris = daftar.map((e, i) => {
-                const media = e.media?.url ? ` · ${e.media.jenis}` : ''
-                return `${i + 1}. \`${e.text}\` → ${e.respond || '(media)'}${media}`
+                const media = e.media?.jenis ? ` · ${e.media.jenis}` : ''
+                const teks = e.media ? (e.caption || (e.media.url ? e.respond : '(media)')) : e.respond
+                return `${i + 1}. \`${e.text}\` → ${teks || '(media)'}${media}`
             })
             return msg.reply(`📋 *AUTORESPOND* (${daftar.length})\n\n${baris.join('\n')}`)
         }
@@ -93,21 +95,23 @@ async function run(msg, helper) {
             return msg.reply(helper.help.join('\n'))
         }
 
-        // media (opsional): simpan LOKAL di database/autorespond-media (tanpa upload)
+        // media (opsional): buffer-nya langsung jadi isi `respond` (base64).
+        // Tidak upload catbox, tidak bikin file/folder tambahan.
         let media = null
+        let isiRespond = respon
+        let caption = ''
         if (sumber && jenis) {
             try {
                 const buffer = await unduhMedia(msg, sumber.sumber)
-                media = simpanMediaAutorespond(buffer, {
-                    jenis,
-                    mime: sumber.mime || '',
-                    filename: sumber.nama || 'autorespond.bin'
-                })
+                if (!buffer?.length) throw new Error('buffer media kosong')
+                media = { jenis, mime: sumber.mime || '', size: buffer.length }
+                isiRespond = buffer.toString('base64')
+                caption = respon || ''
             } catch (err) {
                 if (debugAktif()) logError('autorespond-media', err)
                 await msg.react('⚠️').catch(() => {})
                 return msg.reply(
-                    `⚠️ Media gagal disimpan lokal: ${err.message}\n` +
+                    `⚠️ Media gagal diunduh: ${err.message}\n` +
                     'Respon disimpan tanpa media — kirim ulang kalau mau medianya ikut.'
                 )
             }
@@ -116,7 +120,12 @@ async function run(msg, helper) {
         const kunci = normalisasi(teks)
         const daftar = bacaAutorespond()
         const idx = daftar.findIndex((e) => normalisasi(e.text) === kunci)
-        const entri = { text: teks, respond: respon || '', ...(media ? { media } : {}) }
+        const entri = {
+            text: teks,
+            respond: isiRespond || '',
+            ...(media ? { media } : {}),
+            ...(caption ? { caption } : {})
+        }
 
         let hasil
         if (idx >= 0) {
@@ -124,14 +133,17 @@ async function run(msg, helper) {
             hasil = `🔄 autorespond \`${teks}\` diperbarui`
         } else {
             daftar.push(entri)
-            hasil = `✅ autorespond ditambah: \`${teks}\` → ${respon || '(media)'}`
+            hasil = `✅ autorespond ditambah: \`${teks}\` → ${media ? `(media ${jenis})` : respon}`
         }
         tulisAutorespond(daftar)
 
         await msg.react('✅').catch(() => {})
         return msg.reply(
             hasil +
-            (media ? `\nmedia: ${media.jenis} (lokal ${(media.size / 1024).toFixed(1)} KB)` : '\nmedia: tidak ada') +
+            (media
+                ? `\nmedia: ${media.jenis} (buffer base64 di \`respond\`, ${(media.size / 1024).toFixed(1)} KB)` +
+                  (caption ? ` · caption: ${caption}` : '')
+                : '\nmedia: tidak ada') +
             `\ndeteksi: kata *${teks}* (huruf bebas, tanda baca kecuali . , ! ? diabaikan)`
         )
     } catch (err) {
@@ -161,7 +173,7 @@ export async function command() {
             '',
             '❓ Balas otomatis kalau ada kata tertentu di pesan user.',
             '❓ Data disimpan di database/autorespond.json',
-            '❓ Reply sticker/video/gambar/audio/gif biar medianya ikut (disimpan lokal, tanpa catbox).',
+            '❓ Reply sticker/video/gambar/audio/gif biar medianya ikut — buffer media disimpan di field respond (tanpa catbox/file).',
             '❓ `-respond:` boleh dikosongkan kalau cuma mau balas media (sticker/gambar/video/audio).',
             '❓ Deteksi bebas huruf besar/kecil · tanda baca kecuali . , ! ? diabaikan',
             '📌 Contoh: <prefix>autorespond -text:hello -respond:haii',
