@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { cariLagu as cariLaguYt, cariVideo as cariVideoYt, unduhAudio } from '../../lib/function/ytsource.js'
 import { balasError, buildErrorReport, debugAktif, logError } from '../../lib/handler/log.js'
 import { pathAset } from '../../lib/function/asset.js'
