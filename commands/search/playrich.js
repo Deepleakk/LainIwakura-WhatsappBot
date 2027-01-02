@@ -1,6 +1,8 @@
+import { readFile } from 'node:fs/promises'
 import axios from 'axios'
 import { cariLagu as cariLaguYt, cariVideo as cariVideoYt, unduhAudio, urlThumbnail } from '../../lib/function/ytsource.js'
 import { httpsV4 } from '../../lib/function/net-v4.js'
+import { pathAset } from '../../lib/function/asset.js'
 import { balasError, buildErrorReport, debugAktif, logError } from '../../lib/handler/log.js'
 
 const UA_THUMB = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36'
@@ -179,7 +181,7 @@ async function modeReplyAudio(msg, sumber, audioReply, arg, helper) {
             audio: buf,
             cover,
             mimetype: audioReply.mimetype || 'audio/ogg; codecs=opus',
-            judul: judul === 'Audio' ? 'Audio' : judul,
+            judul: judul === 'Audio' || /^(dokumen|document|doc)$/i.test(judul) ? 'Dokumen Audio' : judul,
             subjudul: deskripsi,
             quoted: msg.key
         })
@@ -211,6 +213,42 @@ async function modeReplyAudio(msg, sumber, audioReply, arg, helper) {
 // Subcommand khusus reply audio: `dokumen` / `document` / `doc` (boleh plus audio/fallback).
 const HANYA_DOKUMEN = /^(?:(?:audio|fallback)\s+)*(?:dokumen|document|doc)(?:\s+(?:audio|fallback))*$/i
 
+// `;;playrich dokumen` TANPA reply audio = kirim rich document contoh (file HTML +
+// halaman HTML inline), BUKAN cari/download lagu. Isinya dokumen beneran biar
+// owner bisa lihat kartu dokumen + HTML inline-nya.
+async function modeDokumenMandiri(msg) {
+    const { kirimRichDokumen } = await import('../../lib/function/richforward.js')
+    let cover = null
+    try {
+        cover = await readFile(pathAset('landscape1'))
+    } catch {}
+
+    const judul = 'Dokumen Uji Rich'
+    const subjudul = 'Contoh rich document dari YawaZenWA — kartu file dokumen + halaman HTML inline.'
+    const isiHtml = [
+        '<h3>Tentang Rich Document</h3>',
+        '<p>Pesan ini dikirim sebagai <b>rich document</b>: kartu file dokumen di atas, lalu halaman HTML ini dirender langsung di dalam chat.</p>',
+        '<ul>',
+        '<li>Kartu file: <b>GenAIFilePrimitive</b> (file dokumen HTML, bukan audio).</li>',
+        '<li>Halaman: <b>GenAIaeacdsnwHtmlPrimitive</b> inline (bukan sheet "See details").</li>',
+        '<li>Command: <b>;;playrich dokumen</b></li>',
+        '</ul>',
+        '<p>Kalau halaman ini kelihatan di HP, berarti HTML inline sudah tampil dengan benar.</p>'
+    ].join('')
+
+    await kirimRichDokumen(msg.client, msg.from, {
+        dokumen: Buffer.from('<!DOCTYPE html><html><body><h1>' + judul + '</h1><p>' + subjudul + '</p>' + isiHtml + '</body></html>', 'utf8'),
+        mimetype: 'text/html',
+        fileName: 'dokumen-uji.html',
+        judul,
+        subjudul,
+        cover,
+        isiHtml,
+        quoted: msg.key
+    })
+    await msg.react('✅').catch(() => {})
+}
+
 async function run(msg, helper) {
     await msg.react('⏳').catch(() => {})
     try {
@@ -224,10 +262,10 @@ async function run(msg, helper) {
                 await msg.react('❌').catch(() => {})
                 return msg.reply(helper.help.join('\n'))
             }
-            // `;;playrich dokumen` tanpa reply audio = salah pakai, JANGAN cari/download lagu.
+            // `;;playrich dokumen` tanpa reply audio = kirim rich document contoh
+            // (file HTML + HTML inline), JANGAN cari/download lagu.
             if (HANYA_DOKUMEN.test(arg)) {
-                await msg.react('❌').catch(() => {})
-                return msg.reply(helper.dokumenReply.join('\n'))
+                return await modeDokumenMandiri(msg)
             }
             return await modeLagu(msg, arg, helper)
         }
@@ -264,10 +302,6 @@ export async function command() {
         ],
         gagalUnduh: ['⚠️ Audio Gagal Diunduh!', 'Silakan Coba Lagi.'],
         audioKosong: ['⚠️ Audio Kosong.'],
-        dokumenReply: [
-            '⚠️ Sub Command "dokumen" Harus Reply Audio!',
-            'Reply audio lalu kirim: ;;playrich dokumen'
-        ],
         proses: ['⏳ Sedang Mengunduh "<query>", Mohon Tunggu Sebentar...'],
         galat: ['⚠️ Terjadi Kesalahan!', 'Silakan Coba Lagi Nanti.']
     }
