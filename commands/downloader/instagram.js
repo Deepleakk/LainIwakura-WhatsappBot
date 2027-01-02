@@ -56,10 +56,17 @@ function buatCaption(info, url) {
     ])
 }
 
-async function run(msg, helper) {
+/**
+ * Inti downloader Instagram — dipakai 3 command (Log 530: pisah command):
+ *   • instagram.js → `instagram` (semua media, modePaksa 'all')
+ *   • igmp4.js     → `igmp4`     (video saja, alias igvideo)
+ *   • igmp3.js     → `igmp3`     (audio saja, alias igaudio)
+ */
+export async function jalankanInstagram(msg, helper, modePaksa = 'all') {
     await msg.react('⏳').catch(() => {})
     try {
-        const { mode, url } = pisahMode(msg.args)
+        const { mode: modeArg, url } = pisahMode(msg.args)
+        const mode = modePaksa ?? modeArg
         if (!isUrl(url)) {
             await msg.react('❌').catch(() => {})
             return msg.reply(helper.help.join('\n'))
@@ -121,8 +128,8 @@ async function run(msg, helper) {
     }
 }
 
-async function runAuto(msg, helper) {
-    return withRetry(() => run(msg, helper), { delayMs: 1200, label: 'instagram run' })
+export async function runAutoInstagram(msg, helper, modePaksa = 'all') {
+    return withRetry(() => jalankanInstagram(msg, helper, modePaksa), { delayMs: 1200, label: 'instagram run' })
 }
 
 export async function command() {
@@ -143,12 +150,13 @@ export async function command() {
         help: [
             '⌘ 𝕚𝕟𝕤𝕥𝕒𝕘𝕣𝕒𝕞',
             '',
-            '❓ Gunakan ;;igdl <link> Untuk Mengunduh Semua Media Instagram',
-            '📷 Tambahkan foto, mp4, Atau mp3 Untuk Memilih Salah Satu'
+            '❓ Mengunduh Semua Media Instagram (Foto & Video).',
+            '❓ Mau Video Saja: <prefix>igmp4 · Audio Saja: <prefix>igmp3',
+            '📌 Contoh: <prefix>ig https://www.instagram.com/reel/xxxx'
         ],
         proses: ['⏳ Sedang Mengunduh Media Instagram, Mohon Tunggu Sebentar...'],
         galat: ['⚠️ Terjadi Kesalahan!', 'Silakan Coba Lagi Nanti.']
     }
 
-    return { data, helper, run: (msg) => runAuto(msg, helper) }
+    return { data, helper, run: (msg) => runAutoInstagram(msg, helper, 'all') }
 }

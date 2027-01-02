@@ -71,15 +71,20 @@ async function kirimGambar(msg, info, caption) {
     await kirimKumpulanGambar(msg, gambar, { caption })
 }
 
-async function run(msg, helper) {
+/**
+ * Inti downloader TikTok — dipakai 3 command (Log 530: pisah command):
+ *   • tiktok.js → `tiktok` (video/foto + audio sekaligus, modePaksa 'both')
+ *   • ttmp4.js  → `ttmp4`  (video/foto saja, alias ttvideo)
+ *   • ttmp3.js  → `ttmp3`  (audio saja, alias ttaudio)
+ */
+export async function jalankanTiktok(msg, helper, modePaksa = 'both') {
     await msg.react('⏳').catch(() => {})
     try {
         let args = (msg.args ?? []).map((a) => a.trim()).filter(Boolean)
-        let mode = 'both'
-        if (['mp3', 'mp4'].includes(args[0]?.toLowerCase())) {
-            mode = args[0].toLowerCase()
-            args = args.slice(1)
-        }
+        // Token mode di argumen tetap dibuang biar URL bersih, tapi mode
+        // ditentukan command (modePaksa).
+        if (['mp3', 'mp4'].includes(args[0]?.toLowerCase())) args = args.slice(1)
+        const mode = modePaksa
         const url = args.join(' ')
         if (!isUrl(url)) {
             await msg.react('❌').catch(() => {})
@@ -136,8 +141,8 @@ async function run(msg, helper) {
     }
 }
 
-async function runAuto(msg, helper) {
-    return withRetry(() => run(msg, helper), { delayMs: 1200, label: 'tiktok run' })
+export async function runAutoTiktok(msg, helper, modePaksa = 'both') {
+    return withRetry(() => jalankanTiktok(msg, helper, modePaksa), { delayMs: 1200, label: 'tiktok run' })
 }
 
 export async function command() {
@@ -158,12 +163,13 @@ export async function command() {
         help: [
             '⌘ 𝕋𝕚𝕜𝕥𝕠𝕜',
             '',
-            '❓ Gunakan ;;tiktok <link> Untuk Mengunduh Video Dan Audio TikTok',
-            '🎵 Tambahkan mp3 Atau mp4 Untuk Memilih Salah Satu'
+            '❓ Mengunduh Video Atau Foto Dan Audio TikTok Sekaligus.',
+            '❓ Mau Video Saja: <prefix>ttmp4 · Audio Saja: <prefix>ttmp3',
+            '📌 Contoh: <prefix>tiktok https://vt.tiktok.com/xxxx'
         ],
         proses: ['⏳ Sedang Mengunduh TikTok, Mohon Tunggu Sebentar...'],
         galat: ['⚠️ Terjadi Kesalahan!', 'Silakan Coba Lagi Nanti.']
     }
 
-    return { data, helper, run: (msg) => runAuto(msg, helper) }
+    return { data, helper, run: (msg) => runAutoTiktok(msg, helper, 'both') }
 }

@@ -1,7 +1,7 @@
 import { balasError, debugAktif, logError } from '../../lib/handler/log.js'
 import { withRetry } from '../../lib/function/retry.js'
 import { captionDownloader } from '../../lib/function/caption-downloader.js'
-import { ambilVideoId, daftarKualitas, infoVideo, unduhAudio, unduhVideo } from '../../lib/function/ytsource.js'
+import { ambilVideoId, infoVideo, unduhAudio, unduhVideo } from '../../lib/function/ytsource.js'
 
 const isUrl = (u) => /^https?:\/\/(www\.)?(youtu\.be|youtube\.com)\//i.test(u)
 
@@ -38,10 +38,17 @@ function buatCaption(info, kualitas) {
     ])
 }
 
-async function run(msg, helper) {
+/**
+ * Inti downloader YouTube — dipakai 3 command (Log 530: pisah command):
+ *   • yt.js     → `yt`     (video + audio sekaligus, modePaksa 'both')
+ *   • ytmp4.js  → `ytmp4`  (video saja, alias ytvideo)
+ *   • ytmp3.js  → `ytmp3`  (audio saja, alias ytaudio)
+ */
+export async function jalankanYt(msg, helper, modePaksa = 'both') {
     await msg.react('⏳').catch(() => {})
     try {
-        const { mode, kualitas, url } = pisahArg(msg.args)
+        const { mode: modeArg, kualitas, url } = pisahArg(msg.args)
+        const mode = modePaksa ?? modeArg
         if (!isUrl(url) || !ambilVideoId(url)) {
             await msg.react('❌').catch(() => {})
             return msg.reply(helper.help.join('\n'))
@@ -88,8 +95,8 @@ async function run(msg, helper) {
     }
 }
 
-async function runAuto(msg, helper) {
-    return withRetry(() => run(msg, helper), { delayMs: 1200, label: 'yt run' })
+export async function runAutoYt(msg, helper, modePaksa = 'both') {
+    return withRetry(() => jalankanYt(msg, helper, modePaksa), { delayMs: 1200, label: 'yt run' })
 }
 
 export async function command() {
@@ -110,12 +117,14 @@ export async function command() {
         help: [
             '⌘ 𝕪𝕠𝕦𝕥𝕦𝕓𝕖',
             '',
-            '❓ Gunakan ;;yt <link> Untuk Mengunduh Video Dan Audio YouTube',
-            '🎵 Tambahkan mp3 Untuk Audio Saja, Atau 720/1080 Untuk Pilih Resolusi'
+            '❓ Mengunduh Video Dan Audio YouTube Sekaligus.',
+            '❓ Tambahkan 720/1080 Untuk Pilih Resolusi Video.',
+            '❓ Mau Video Saja: <prefix>ytmp4 · Audio Saja: <prefix>ytmp3',
+            '📌 Contoh: <prefix>yt https://youtu.be/xxxx 720'
         ],
         proses: ['⏳ Sedang Mengunduh YouTube, Mohon Tunggu Sebentar...'],
         galat: ['⚠️ Terjadi Kesalahan!', 'Silakan Coba Lagi Nanti.']
     }
 
-    return { data, helper, run: (msg) => runAuto(msg, helper) }
+    return { data, helper, run: (msg) => runAutoYt(msg, helper, 'both') }
 }
