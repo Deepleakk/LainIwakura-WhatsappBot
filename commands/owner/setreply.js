@@ -21,7 +21,7 @@ async function run(msg, helper) {
             logError('[setreply]', JSON.stringify({ jid: msg.from, tipe }))
             await msg.react('✅').catch(() => {})
             const info = REPLY_TYPES[tipe]
-            return msg.reply(`type reply di ubah ke *${tipe}*\n${info?.singkat ?? info?.nama ?? ''}`)
+            return msg.reply(`type reply di ubah ke *${tipe}* — ${info?.nama ?? ''}\n${info?.deskripsi ?? info?.singkat ?? ''}`)
         }
 
         if (raw) {
@@ -59,7 +59,7 @@ async function run(msg, helper) {
                     text: `🔁 *Pilih Tipe Reply*\n` +
                           `Sekarang: *${aktif} — ${REPLY_TYPES[aktif].nama}*\n` +
                           `${REPLY_TYPES[aktif].deskripsi}\n\n` +
-                          `🌱 *Community* (buat type 3-6)\n` +
+                          `🌱 *Community* (buat type 3-7)\n` +
                           `link: ${c.botLink || '(kosong)'}\n` +
                           `nama: ${c.linkName || '(kosong)'}\n` +
                           `newsletter: ${c.newsletterName || '(kosong)'} (${c.newsletterId || '-'})\n\n` +

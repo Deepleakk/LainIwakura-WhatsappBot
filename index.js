@@ -1,25 +1,5 @@
 import { existsSync, mkdirSync } from 'node:fs'
-
-import { logError, logWarn } from "./lib/handler/log.js"
-import { mulaiManajerRestart, ambilNotaRestart } from "./lib/handler/restart-manager.js"
-import { pasangDnsIpv4 } from "./lib/function/dns-ipv4.js"
-import { siapkanFfmpeg, diagnosaFfmpeg } from "./lib/function/ffbin.js"
-
-// ── FFMPEG/FFPROBE (.ffbin) — SEBELUM apa pun yang ny-spawn media ──────────
-// Symlink `.ffbin` di repo ini nunjuk path absolut mesin dev → di panel RUSAK
-// ("spawn ffmpeg ENOENT"), dan `ffmpeg-static` nggak punya biner sama sekali
-// kalau postinstall-nya di-skip. siapkanFfmpeg() mereparasi link + nyari
-// cadangan (ffmpeg sistem / @ffmpeg-installer) + masukin ke PATH.
-const __ff = siapkanFfmpeg()
-if (!__ff.ffmpegPath || !__ff.ffprobePath) {
-    logWarn(`⚠️ [ffbin] ${!__ff.ffmpegPath ? 'ffmpeg' : 'ffprobe'} nggak ketemu:\n${diagnosaFfmpeg()}`)
-}
-
-// ── DNS IPv4-FIRST (harus SEBELUM request jaringan pertama) ───────────────
-// Environment ini nggak punya rute IPv6, dan `dns.lookup()` family 0 balikin
-// EAI_AGAIN → downloader mati ("getaddrinfo EAI_AGAIN tikcdn.io"). Lihat
-// lib/function/dns-ipv4.js. Matikan dengan env DNS_IPV4_FIRST=0.
-pasangDnsIpv4()
+import dns from 'node:dns'
 
 // ── MALLOC TUNING (harus SEBELUM alokasi apa pun) ─────────────────────────
 // Skia (canvas) & libvips (sharp) itu native: begitu dipakai, glibc nyimpen
@@ -67,6 +47,94 @@ console.log('\n🚀 Starting Lain Iwakura!\n')
 // Autocreate .auth & database bila belum ada
 if (!existsSync('./.auth')) mkdirSync('./.auth', { recursive: true })
 if (!existsSync('./database')) mkdirSync('./database', { recursive: true })
+
+// ── DNS IPv4-FIRST (harus SEBELUM request jaringan pertama) ───────────────
+// Environment ini nggak punya rute IPv6, dan `dns.lookup()` family 0 balikin
+// EAI_AGAIN → downloader mati ("getaddrinfo EAI_AGAIN tikcdn.io"). Lihat
+// lib/function/dns-ipv4.js. Matikan dengan env DNS_IPV4_FIRST=0.
+// Dipasang inline pakai builtin dulu supaya auto-update bootstrap (sebelum
+// lib/* ada) tetap bisa resolve GitHub.
+function pasangDnsIpv4Dasar() {
+    if (globalThis.__LAINIWAKURA_DNS_IPV4__) return
+    globalThis.__LAINIWAKURA_DNS_IPV4__ = true
+    if (process.env.DNS_IPV4_FIRST === '0') return
+    const bungkus = (fn) => function (hostname, options, callback) {
+        if (typeof options === 'function') {
+            callback = options
+            options = {}
+        }
+        const opt = typeof options === 'number' ? { family: options } : { ...(options || {}) }
+        const familyBebas = opt.family === 0 || opt.family === undefined || opt.family === null
+        if (!familyBebas || typeof hostname !== 'string') return fn.call(dns, hostname, options, callback)
+        return fn.call(dns, hostname, { ...opt, family: 4 }, (err, ...sisa) => {
+            if (err) return fn.call(dns, hostname, opt, callback)
+            return callback(null, ...sisa)
+        })
+    }
+    dns.lookup = bungkus(dns.lookup)
+    if (dns.promises?.lookup) dns.promises.lookup = bungkus(dns.promises.lookup)
+}
+pasangDnsIpv4Dasar()
+
+// ── AUTO-UPDATE dari GitHub tiap start/restart ────────────────────────────
+// Cek + pasang file baru/berubah otomatis sebelum lib/* di-import (biar kode
+// baru langsung kepakai). Gagal jaringan saat file lokal sudah lengkap → cuma
+// warning lalu lanjut boot. Bootstrap pertama (zip minimal, file inti belum
+// ada) → retry beberapa kali; kalau tetap gagal berhenti dengan pesan jelas.
+const tidur = (ms) => new Promise((r) => setTimeout(r, ms))
+
+async function siapkanKode(tahap = 'boot') {
+    let updater
+    try {
+        updater = await import('./lib/function/updater.js')
+    } catch (err) {
+        console.error(`❌ [auto-update] gagal memuat lib/function/updater.js: ${err?.message ?? err}`)
+        process.exit(1)
+    }
+    let hasil = await updater.autoUpdateSaatBoot({ log: console.log, logWarn: console.warn })
+    if (hasil.incomplete) {
+        const jeda = [2000, 5000, 10000, 15000, 20000]
+        for (let i = 0; i < jeda.length && hasil.incomplete; i++) {
+            const sebab = hasil.error || hasil.alasan || 'tidak diketahui'
+            console.warn(`⚠️ [auto-update] file inti belum lengkap (${sebab}) — coba lagi ${i + 1}/${jeda.length}…`)
+            await tidur(jeda[i])
+            hasil = await updater.autoUpdateSaatBoot({ log: console.log, logWarn: console.warn })
+        }
+        if (hasil.incomplete) {
+            console.error(
+                `❌ [auto-update] GAGAL: file inti bot belum lengkap setelah retry ` +
+                `(${hasil.error || hasil.alasan || 'tidak diketahui'}). ` +
+                `Pastikan HP online & config.json blok update benar.`
+            )
+            process.exit(1)
+        }
+    } else if (!hasil.ok) {
+        const sebab = hasil.error || hasil.alasan ||
+            (hasil.gagal?.length ? `${hasil.gagal.length} file gagal` : 'tidak diketahui')
+        console.warn(`⚠️ [auto-update] dilewati (${tahap}): ${sebab} — lanjut pakai file lokal`)
+    } else if (hasil.terpasang || hasil.keyBaru || hasil.npm) {
+        console.log(`✅ [auto-update] selesai: ${hasil.terpasang ?? 0} file, ${hasil.keyBaru ?? 0} key config`)
+    }
+    return hasil
+}
+
+await siapkanKode('boot')
+
+// ── Import lib/* DINAMIS setelah auto-update + npm install ────────────────
+const { logError, logWarn } = await import('./lib/handler/log.js')
+const { mulaiManajerRestart, ambilNotaRestart } = await import('./lib/handler/restart-manager.js')
+const { siapkanFfmpeg, diagnosaFfmpeg } = await import('./lib/function/ffbin.js')
+try { (await import('./lib/function/dns-ipv4.js')).pasangDnsIpv4() } catch {}
+
+// ── FFMPEG/FFPROBE (.ffbin) — SEBELUM apa pun yang ny-spawn media ──────────
+// Symlink `.ffbin` di repo ini nunjuk path absolut mesin dev → di panel RUSAK
+// ("spawn ffmpeg ENOENT"), dan `ffmpeg-static` nggak punya biner sama sekali
+// kalau postinstall-nya di-skip. siapkanFfmpeg() mereparasi link + nyari
+// cadangan (ffmpeg sistem / @ffmpeg-installer) + masukin ke PATH.
+const __ff = siapkanFfmpeg()
+if (!__ff.ffmpegPath || !__ff.ffprobePath) {
+    logWarn(`⚠️ [ffbin] ${!__ff.ffmpegPath ? 'ffmpeg' : 'ffprobe'} nggak ketemu:\n${diagnosaFfmpeg()}`)
+}
 
 // Patch fork zapo WAJIB dicek tiap boot (idempotent): kalau `npm install`
 // baru jalan / ada update zapo, patch bisa hilang (carousel, airich, NCT
@@ -139,7 +207,10 @@ async function boot(tag) {
 process.on('lainiwakura:restart', () => {
     const tag = Date.now()
     console.log(`🔁 RESTART ${tag} — re-import socket + startBot()…`)
-    boot(tag).catch(err => logError('❌ restart gagal:', err))
+    ;(async () => {
+        await siapkanKode('restart')
+        await boot(tag)
+    })().catch(err => logError('❌ restart gagal:', err))
 })
 
 await boot('boot')
