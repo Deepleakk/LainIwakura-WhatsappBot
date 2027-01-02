@@ -1,4 +1,3 @@
-import { getConfig, saveConfig } from '../../lib/handler/session-config.js'
 import { balasError, debugAktif, logError } from '../../lib/handler/log.js'
 
 /**
@@ -11,8 +10,9 @@ import { balasError, debugAktif, logError } from '../../lib/handler/log.js'
  *   3. GraphQL `channels(input: { organizationId })` → cari channel `service: tiktok`
  *   4. GraphQL `createPost` (schedulingType automatic, mode addToQueue) → post ID
  *
- * API key bisa ditempel tiap jalan (`<prefix>uptiktok <key> <caption>`) atau
- * disimpan sekali di config (`<prefix>uptiktok set <key>` → Settings.bufferapikey).
+ * API key DITEMPEL LANGSUNG tiap jalan (`<prefix>uptiktok <key> [caption]`) —
+ * owner 2 Jan: "jgn pake set ... langsung aja, set mah ribet" → jalur `set`
+ * + simpan config DIBUANG.
  */
 const API_GQL = 'https://api.buffer.com'
 const API_UPLOAD = 'https://uploads.buffer.com/uploads'
@@ -97,45 +97,22 @@ async function buatPost(key, { text, channelId, assetId, foto = false }) {
     throw new Error(hasil.message || 'createPost gagal')
 }
 
-function bacaKeyTersimpan() {
-    return String(getConfig()?.ConfigBot?.Settings?.bufferapikey ?? '').trim()
-}
-
 async function run(msg, helper) {
     try {
         const arg0 = String(msg.args?.[0] ?? '')
 
-        // .uptiktok set <apikey> → simpan di config biar nggak tempel terus
-        if (arg0.toLowerCase() === 'set') {
-            const kunci = String(msg.args?.[1] ?? '').trim()
-            if (!kunci) {
-                return msg.reply(
-                    `❓ Simpan API Key Buffer Dulu Biar Nggak Perlu Tempel Tiap Kali.\n` +
-                    `📌 Contoh: ${msg.prefix}uptiktok set 1a2b3c4d...`
-                )
-            }
-            const cfg = getConfig()
-            if (!cfg.ConfigBot) cfg.ConfigBot = {}
-            if (!cfg.ConfigBot.Settings) cfg.ConfigBot.Settings = {}
-            cfg.ConfigBot.Settings.bufferapikey = kunci
-            saveConfig(cfg)
-            return msg.reply('✅ API Key Buffer tersimpan di config (`bufferapikey`).')
-        }
-
-        // key: argumen pertama (kalau bentuknya key) ATAU yang sudah tersimpan
+        // key = ARGUMEN PERTAMA, tempel langsung tiap jalan (owner: "jgn pake set,
+        // langsung aja — set mah ribet"). Jalur `set` + simpan config DIBUANG.
         let key = ''
         let sisa = msg.args.slice(0)
         if (/^[A-Za-z0-9._-]{16,}$/.test(arg0)) {
             key = arg0
             sisa = msg.args.slice(1)
-        } else {
-            key = bacaKeyTersimpan()
         }
         if (!key) {
             return msg.reply(
-                `❓ API Key Buffer Belum Ada. Simpan Dulu Atau Tempel Saat Memanggil.\n` +
-                `📌 Contoh: ${msg.prefix}uptiktok set 1a2b3c4d...\n` +
-                `📌 Contoh: ${msg.prefix}uptiktok 1a2b3c4d... caption video`
+                `❓ API Key Buffer Belum Ada — Tempel Langsung Tiap Kali Jalan.\n` +
+                `📌 Contoh: ${msg.prefix}uptiktok 1a2b3c4d... caption post`
             )
         }
 
@@ -223,10 +200,9 @@ export async function command() {
             '⌘ 𝕦𝕡𝕥𝕚𝕜𝕥𝕠𝕜',
             '',
             '❓ Mengupload Video / Foto Ke TikTok Lewat Buffer API (Masuk Antrean).',
-            '❓ Reply Video Atau Foto · API Key Bisa Ditempel Atau Disimpan Sekali Dengan `set`.',
+            '❓ Reply Video Atau Foto · API Key Ditempel Langsung Tiap Kali (Tanpa `set`).',
             '❓ Sisanya Jadi Caption Post.',
-            '📌 Contoh: <prefix>uptiktok 1a2b3c4d... caption video',
-            '📌 Contoh: <prefix>uptiktok set 1a2b3c4d...'
+            '📌 Contoh: <prefix>uptiktok 1a2b3c4d... caption post'
         ],
         proses: ['⏳ Sedang Mengupload Ke Buffer, Mohon Tunggu Sebentar...'],
         galat: ['⚠️ Terjadi Kesalahan!', 'Silakan Coba Lagi Nanti.']
