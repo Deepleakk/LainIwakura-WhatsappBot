@@ -40,7 +40,7 @@ async function run(msg, helper) {
         const rows = DAFTAR_TYPE.map((t) => ({
             header: '',
             title: `${t}. ${REPLY_TYPES[t].nama}`,
-            description: REPLY_TYPES[t].deskripsi.slice(0, 72) + (t === aktif ? '  — AKTIF' : ''),
+            description: REPLY_TYPES[t].deskripsi.slice(0, 72) + (t === aktif ? '  — Aktif' : ''),
             rowId: `${msg.prefix}setreply ${t}`,
             id: `${msg.prefix}setreply ${t}`
         }))
@@ -74,7 +74,6 @@ async function run(msg, helper) {
                             title: 'Pilih Tipe Reply',
                             sections: [{
                                 title: botName,
-                                highlight_label: `Aktif: ${aktif}`,
                                 rows
                             }]
                         })
