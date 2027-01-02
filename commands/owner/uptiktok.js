@@ -8,7 +8,10 @@ import { balasError, debugAktif, logError } from '../../lib/handler/log.js'
  *   1. GraphQL `account { organizations { id } }`  → org ID (buat metadata upload)
  *   2. POST bytes (video/FOTO) ke `uploads.buffer.com` → asset ID (tus, 1 request ≤100MB)
  *   3. GraphQL `channels(input: { organizationId })` → cari channel `service: tiktok`
- *   4. GraphQL `createPost` (schedulingType automatic, mode addToQueue) → post ID
+ *   4. GraphQL `createPost` (schedulingType automatic, mode shareNow) → langsung diposting
+ *
+ * Owner 2 Jan: "uptiktok jgn schedule tapi langsung" → `mode: shareNow`
+ * (publish langsung, bukan `addToQueue`/antrean).
  *
  * API key DITEMPEL LANGSUNG tiap jalan (`<prefix>uptiktok <key> [caption]`) —
  * owner 2 Jan: "jgn pake set ... langsung aja, set mah ribet" → jalur `set`
@@ -84,12 +87,12 @@ async function cariChannelTiktok(key, orgId) {
     return { channel, channels }
 }
 
-/** Bikin post (antrean) — aset video ATAU foto (owner: foto juga harus bisa). */
+/** Bikin post LANGSUNG publish (`shareNow`) — aset video ATAU foto. */
 async function buatPost(key, { text, channelId, assetId, foto = false }) {
     const media = foto
         ? `{ image: { id: ${JSON.stringify(assetId)} } }`
         : `{ video: { id: ${JSON.stringify(assetId)} } }`
-    const q = `mutation { createPost(input: { text: ${JSON.stringify(text)}, channelId: ${JSON.stringify(channelId)}, schedulingType: automatic, mode: addToQueue, assets: [${media}] }) { ... on PostActionSuccess { post { id text } } ... on MutationError { message } } }`
+    const q = `mutation { createPost(input: { text: ${JSON.stringify(text)}, channelId: ${JSON.stringify(channelId)}, schedulingType: automatic, mode: shareNow, assets: [${media}] }) { ... on PostActionSuccess { post { id text } } ... on MutationError { message } } }`
     const data = await gql(key, q)
     const hasil = data.createPost
     if (!hasil) throw new Error('createPost balikin kosong')
@@ -163,16 +166,16 @@ async function run(msg, helper) {
             throw new Error(`Channel TikTok nggak ketemu di Buffer. Channel tersedia: ${daftar}`)
         }
 
-        // 4. createPost (antrean)
+        // 4. createPost (langsung publish — bukan antrean)
         const post = await buatPost(key, { text: caption, channelId: channel.id, assetId: asset.id, foto })
 
         await msg.react('✅').catch(() => {})
         return msg.reply(
-            `${foto ? '🖼️' : '🎬'} *${jenisLabel} Masuk Antrean TikTok (Buffer)*\n\n` +
+            `${foto ? '🖼️' : '🎬'} *${jenisLabel} Langsung Diposting Ke TikTok (Buffer)*\n\n` +
             `• Post ID: ${post.id}\n` +
             `• Channel: ${channel.displayName || channel.name}\n` +
             `• Caption: ${caption || '(kosong)'}\n\n` +
-            `Mode \`addToQueue\` — cek statusnya di publish.buffer.com.`
+            `Mode \`shareNow\` — Buffer langsung publish sekarang, cek hasilnya di TikTok / publish.buffer.com.`
         )
     } catch (err) {
         if (debugAktif()) logError('uptiktok', err)
@@ -199,7 +202,7 @@ export async function command() {
         help: [
             '⌘ 𝕦𝕡𝕥𝕚𝕜𝕥𝕠𝕜',
             '',
-            '❓ Mengupload Video / Foto Ke TikTok Lewat Buffer API (Masuk Antrean).',
+            '❓ Mengupload Video / Foto Ke TikTok Lewat Buffer API (Langsung Post, Bukan Antrean).',
             '❓ Reply Video Atau Foto · API Key Ditempel Langsung Tiap Kali (Tanpa `set`).',
             '❓ Sisanya Jadi Caption Post.',
             '📌 Contoh: <prefix>uptiktok 1a2b3c4d... caption post'
