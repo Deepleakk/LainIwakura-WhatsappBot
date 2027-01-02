@@ -1,7 +1,9 @@
-import { readFile } from 'node:fs/promises'
-import { cariLagu as cariLaguYt, cariVideo as cariVideoYt, unduhAudio } from '../../lib/function/ytsource.js'
+import axios from 'axios'
+import { cariLagu as cariLaguYt, cariVideo as cariVideoYt, unduhAudio, urlThumbnail } from '../../lib/function/ytsource.js'
+import { httpsV4 } from '../../lib/function/net-v4.js'
 import { balasError, buildErrorReport, debugAktif, logError } from '../../lib/handler/log.js'
-import { pathAset } from '../../lib/function/asset.js'
+
+const UA_THUMB = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36'
 
 const fmtDur = (s) => {
     const n = Math.floor(Number(s) || 0)
@@ -10,18 +12,78 @@ const fmtDur = (s) => {
     return `${m}:${String(detik).padStart(2, '0')}`
 }
 
+const fmtAngka = (n) => {
+    try {
+        return new Intl.NumberFormat('id-ID').format(Number(n) || 0)
+    } catch {
+        return String(Number(n) || 0)
+    }
+}
+
 async function cariLagu(query) {
     const hasil = await cariLaguYt(query, { limit: 1 })
     const v = hasil[0]
     if (!v?.videoId) throw new Error(`tidak ada hasil buat "${query}"`)
-    return { title: v.title || query, id: v.videoId, duration: v.seconds || 0, channel: v.author || '', viewCount: '' }
+    return {
+        title: v.title || query,
+        id: v.videoId,
+        duration: v.seconds || 0,
+        channel: v.author || '',
+        thumbnail: v.thumbnail || urlThumbnail(v.videoId),
+        description: v.description || '',
+        viewCount: v.views || 0
+    }
 }
 
 async function unduhLagu(id) {
     const hasil = await unduhAudio(id)
     if (!hasil?.buffer?.length) throw new Error('buffer audio kosong')
-    return hasil.buffer
+    return hasil
 }
+
+// Thumbnail YouTube asli (tanpa crop) — fallback berurutan dari kualitas tertinggi.
+async function ambilThumb(id, thumbUrl) {
+    const daftar = [
+        id && `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
+        thumbUrl,
+        urlThumbnail(id)
+    ].filter(Boolean)
+    for (const url of daftar) {
+        try {
+            const r = await axios.get(url, {
+                responseType: 'arraybuffer',
+                timeout: 15000,
+                httpsAgent: httpsV4,
+                headers: { 'User-Agent': UA_THUMB, Referer: 'https://www.youtube.com/' }
+            })
+            const buf = Buffer.from(r.data)
+            if (buf?.length) return buf
+        } catch {}
+    }
+    return null
+}
+
+// Jumlah like dari Return YouTube Dislike (soft-fail: null kalau gagal).
+async function ambilLike(id) {
+    try {
+        const r = await axios.get('https://returnyoutubedislikeapi.com/votes', {
+            params: { videoId: id },
+            timeout: 8000,
+            httpsAgent: httpsV4,
+            validateStatus: () => true,
+            headers: { 'User-Agent': UA_THUMB }
+        })
+        const n = Number(r?.data?.likes)
+        return Number.isFinite(n) && r?.status === 200 ? n : null
+    } catch {
+        return null
+    }
+}
+
+const rapikanDeskripsi = (teks) => String(teks ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 220)
 
 async function modeLagu(msg, arg, helper) {
     let pakaiFallback = false
@@ -40,20 +102,31 @@ async function modeLagu(msg, arg, helper) {
 
     await msg.reply(helper.proses[0].replace('<query>', query))
     const lagu = await cariLagu(query)
-    const audio = await unduhLagu(lagu.id)
+    const [unduhan, likes] = await Promise.all([
+        unduhLagu(lagu.id),
+        ambilLike(lagu.id)
+    ])
+    const audio = unduhan.buffer
+    const thumbUrl = unduhan.thumbnail || lagu.thumbnail
+    const thumb = await ambilThumb(lagu.id, thumbUrl)
 
     const { RichForward } = await import('../../lib/function/richforward.js')
-    const cover = await readFile(pathAset('landscape1'))
 
     const rich = new RichForward(msg.client, { title: 'Lain Iwakura' })
-    rich.addImage(cover, { alt: 'Cover' })
+    // Thumbnail YouTube apa adanya (tanpa crop); kalau unduhan gagal, serahkan URL ke richforward.
+    rich.addImage(thumb || thumbUrl, { alt: 'Thumbnail' })
     rich.addAudio(audio, { alt: lagu.title, gaya: 'v2', mimetype: 'audio/mpeg' })
-    rich.addText(
-        `🎵 *${judulKartu || lagu.title}*` +
-        (lagu.channel ? `\n👤 ${lagu.channel}` : '') +
-        (lagu.duration ? `\n⏱ ${fmtDur(lagu.duration)}` : '') +
-        `\n🔗 https://youtu.be/${lagu.id}`
-    )
+
+    const deskripsi = rapikanDeskripsi(lagu.description)
+    const baris = [
+        `🎵 *${judulKartu || lagu.title}*`,
+        lagu.channel ? `👤 ${lagu.channel}` : '',
+        lagu.duration ? `⏱ ${fmtDur(lagu.duration)}` : '',
+        deskripsi ? `📝 ${deskripsi}` : '',
+        likes !== null ? `❤️ ${fmtAngka(likes)} like` : '',
+        `🔗 https://youtu.be/${lagu.id}`
+    ].filter(Boolean)
+    rich.addText(baris.join('\n'))
     await rich.send(msg.from, msg.opsiReply())
 
     if (pakaiFallback) {
@@ -135,6 +208,9 @@ async function modeReplyAudio(msg, sumber, audioReply, arg, helper) {
     await msg.react('✅').catch(() => {})
 }
 
+// Subcommand khusus reply audio: `dokumen` / `document` / `doc` (boleh plus audio/fallback).
+const HANYA_DOKUMEN = /^(?:(?:audio|fallback)\s+)*(?:dokumen|document|doc)(?:\s+(?:audio|fallback))*$/i
+
 async function run(msg, helper) {
     await msg.react('⏳').catch(() => {})
     try {
@@ -147,6 +223,11 @@ async function run(msg, helper) {
             if (!arg) {
                 await msg.react('❌').catch(() => {})
                 return msg.reply(helper.help.join('\n'))
+            }
+            // `;;playrich dokumen` tanpa reply audio = salah pakai, JANGAN cari/download lagu.
+            if (HANYA_DOKUMEN.test(arg)) {
+                await msg.react('❌').catch(() => {})
+                return msg.reply(helper.dokumenReply.join('\n'))
             }
             return await modeLagu(msg, arg, helper)
         }
@@ -183,6 +264,10 @@ export async function command() {
         ],
         gagalUnduh: ['⚠️ Audio Gagal Diunduh!', 'Silakan Coba Lagi.'],
         audioKosong: ['⚠️ Audio Kosong.'],
+        dokumenReply: [
+            '⚠️ Sub Command "dokumen" Harus Reply Audio!',
+            'Reply audio lalu kirim: ;;playrich dokumen'
+        ],
         proses: ['⏳ Sedang Mengunduh "<query>", Mohon Tunggu Sebentar...'],
         galat: ['⚠️ Terjadi Kesalahan!', 'Silakan Coba Lagi Nanti.']
     }
