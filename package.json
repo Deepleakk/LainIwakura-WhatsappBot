@@ -1,6 +1,6 @@
 {
   "name": "lain-iwakura",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Lain Iwakura — bot WhatsApp berbasis zapo-js",
   "type": "module",
   "main": "index.js",
