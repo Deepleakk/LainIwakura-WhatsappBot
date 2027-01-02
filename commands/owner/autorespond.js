@@ -1,7 +1,8 @@
 import { balasError, debugAktif, logError } from '../../lib/handler/log.js'
-import { bacaAutorespond, tulisAutorespond, normalisasi } from '../../lib/handler/autorespond.js'
+import {
+    bacaAutorespond, tulisAutorespond, normalisasi, simpanMediaAutorespond
+} from '../../lib/handler/autorespond.js'
 import { ambilMedia, unduhMedia } from '../../lib/function/convert-media.js'
-import { uploadCatbox } from '../../lib/function/catbox.js'
 
 /**
  * autorespond — kelola balasan otomatis kata tertentu.
@@ -10,8 +11,9 @@ import { uploadCatbox } from '../../lib/function/catbox.js'
  *
  *   .autorespond -text:hello -respond:haii          (teks doang)
  *   .autorespond -text:hello -respond:haii          (REPLY sticker/video/gambar/audio/gif)
- *                                                 → medianya di-upload ke catbox dulu,
- *                                                   terus disimpan sebagai URL
+ *   .autorespond -text:bot                           (REPLY sticker/media doang, tanpa teks)
+ *                                                 → media disimpan LOKAL di
+ *                                                   database/autorespond-media (tanpa catbox)
  *   .autorespond list
  *   .autorespond del <text>
  *   .autorespond delall
@@ -82,31 +84,30 @@ async function run(msg, helper) {
         // ── tambah / update ─────────────────────────────────────────────────
         const teks = ambilFlag(msg.text, 'text')
         const respon = ambilFlag(msg.text, 'respond')
+        const sumber = ambilMedia(msg)
+        const jenis = sumber ? jenisSimpan(sumber) : ''
 
-        if (!teks || !respon) {
+        // Teks respond boleh kosong KALAU ada media yang di-reply (media-only).
+        if (!teks || (!respon && !jenis)) {
             await msg.react('❓').catch(() => {})
             return msg.reply(helper.help.join('\n'))
         }
 
-        // media (opsional): di-upload ke CATBOX dulu, URL-nya yang disimpan
+        // media (opsional): simpan LOKAL di database/autorespond-media (tanpa upload)
         let media = null
-        const sumber = ambilMedia(msg)
-        if (sumber) {
+        if (sumber && jenis) {
             try {
                 const buffer = await unduhMedia(msg, sumber.sumber)
-                const jenis = jenisSimpan(sumber)
-                if (jenis) {
-                    const url = await uploadCatbox(buffer, {
-                        filename: sumber.nama || 'autorespond.bin',
-                        mime: sumber.mime || 'application/octet-stream'
-                    })
-                    media = { jenis, url, mime: sumber.mime || '' }
-                }
+                media = simpanMediaAutorespond(buffer, {
+                    jenis,
+                    mime: sumber.mime || '',
+                    filename: sumber.nama || 'autorespond.bin'
+                })
             } catch (err) {
                 if (debugAktif()) logError('autorespond-media', err)
                 await msg.react('⚠️').catch(() => {})
                 return msg.reply(
-                    `⚠️ Media gagal di-upload ke catbox: ${err.message}\n` +
+                    `⚠️ Media gagal disimpan lokal: ${err.message}\n` +
                     'Respon disimpan tanpa media — kirim ulang kalau mau medianya ikut.'
                 )
             }
@@ -115,7 +116,7 @@ async function run(msg, helper) {
         const kunci = normalisasi(teks)
         const daftar = bacaAutorespond()
         const idx = daftar.findIndex((e) => normalisasi(e.text) === kunci)
-        const entri = { text: teks, respond: respon, ...(media ? { media } : {}) }
+        const entri = { text: teks, respond: respon || '', ...(media ? { media } : {}) }
 
         let hasil
         if (idx >= 0) {
@@ -123,14 +124,14 @@ async function run(msg, helper) {
             hasil = `🔄 autorespond \`${teks}\` diperbarui`
         } else {
             daftar.push(entri)
-            hasil = `✅ autorespond ditambah: \`${teks}\` → ${respon}`
+            hasil = `✅ autorespond ditambah: \`${teks}\` → ${respon || '(media)'}`
         }
         tulisAutorespond(daftar)
 
         await msg.react('✅').catch(() => {})
         return msg.reply(
             hasil +
-            (media ? `\nmedia: ${media.jenis} (catbox)` : '\nmedia: tidak ada') +
+            (media ? `\nmedia: ${media.jenis} (lokal ${(media.size / 1024).toFixed(1)} KB)` : '\nmedia: tidak ada') +
             `\ndeteksi: kata *${teks}* (huruf bebas, tanda baca kecuali . , ! ? diabaikan)`
         )
     } catch (err) {
@@ -160,9 +161,11 @@ export async function command() {
             '',
             '❓ Balas otomatis kalau ada kata tertentu di pesan user.',
             '❓ Data disimpan di database/autorespond.json',
-            '❓ Reply sticker/video/gambar/audio/gif biar medianya ikut (di-upload ke catbox dulu).',
+            '❓ Reply sticker/video/gambar/audio/gif biar medianya ikut (disimpan lokal, tanpa catbox).',
+            '❓ `-respond:` boleh dikosongkan kalau cuma mau balas media (sticker/gambar/video/audio).',
             '❓ Deteksi bebas huruf besar/kecil · tanda baca kecuali . , ! ? diabaikan',
             '📌 Contoh: <prefix>autorespond -text:hello -respond:haii',
+            '📌 Contoh media: reply sticker lalu ketik <prefix>autorespond -text:bot',
             '📌 Contoh: <prefix>autorespond list',
             '📌 Contoh: <prefix>autorespond del hello'
         ],
