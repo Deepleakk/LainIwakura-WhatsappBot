@@ -23,7 +23,9 @@ async function run(msg, helper) {
         const thumbnail = await thumbLandscape(UKURAN_EVENT_PREVIEW.w, UKURAN_EVENT_PREVIEW.h)
         const konten = await kontenEventInvite(`${total} Commands In This Bot`, {
             judul: 'Total',
-            thumbnail
+            deskripsi: `${total} Commands In This Bot`,
+            thumbnail,
+            expired: true
         })
         await msg.client.message.send(msg.from, konten, {
             ...msg.opsiReply(),
