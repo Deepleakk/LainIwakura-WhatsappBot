@@ -155,10 +155,10 @@ async function susunBarisUser(msg, { uname = '', isOwnerNum = false, e = null } 
     try { koinUser = getKoin(number || lid) } catch { }
 
     const baris = [
+        ['Nama', name],
         ['Nomor', number ? `+${number}` : '-'],
         ['LID', lid || '-'],
         ['JID', fullJid],
-        ['Nama', name],
         ['Role', role],
         ['Level', expNext ? `${level} · ${exp}/${exp + expNext} Exp` : String(level)],
         ['Koin', formatKoin(koinUser)],
