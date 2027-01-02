@@ -7,7 +7,7 @@ import { balasError, debugAktif, logError } from '../../lib/handler/log.js'
  * Permintaan owner (2 Jan 2027): `.uptiktok <api keys buffer>` — "gabut aja".
  * Alur (docs resmi developers.buffer.com):
  *   1. GraphQL `account { organizations { id } }`  → org ID (buat metadata upload)
- *   2. POST bytes video ke `uploads.buffer.com`     → asset ID (tus, 1 request ≤100MB)
+ *   2. POST bytes (video/FOTO) ke `uploads.buffer.com` → asset ID (tus, 1 request ≤100MB)
  *   3. GraphQL `channels(input: { organizationId })` → cari channel `service: tiktok`
  *   4. GraphQL `createPost` (schedulingType automatic, mode addToQueue) → post ID
  *
@@ -84,9 +84,12 @@ async function cariChannelTiktok(key, orgId) {
     return { channel, channels }
 }
 
-/** Bikin post (antrean) dengan video sebagai aset. */
-async function buatPost(key, { text, channelId, assetId }) {
-    const q = `mutation { createPost(input: { text: ${JSON.stringify(text)}, channelId: ${JSON.stringify(channelId)}, schedulingType: automatic, mode: addToQueue, assets: [{ video: { id: ${JSON.stringify(assetId)} } }] }) { ... on PostActionSuccess { post { id text } } ... on MutationError { message } } }`
+/** Bikin post (antrean) — aset video ATAU foto (owner: foto juga harus bisa). */
+async function buatPost(key, { text, channelId, assetId, foto = false }) {
+    const media = foto
+        ? `{ image: { id: ${JSON.stringify(assetId)} } }`
+        : `{ video: { id: ${JSON.stringify(assetId)} } }`
+    const q = `mutation { createPost(input: { text: ${JSON.stringify(text)}, channelId: ${JSON.stringify(channelId)}, schedulingType: automatic, mode: addToQueue, assets: [${media}] }) { ... on PostActionSuccess { post { id text } } ... on MutationError { message } } }`
     const data = await gql(key, q)
     const hasil = data.createPost
     if (!hasil) throw new Error('createPost balikin kosong')
@@ -138,25 +141,29 @@ async function run(msg, helper) {
 
         const target = msg.quoted || msg
         const tipe = Object.keys(target.message || {})
-        const adaVideo = tipe.includes('videoMessage') ||
-            (tipe.includes('documentMessage') && /video/.test(target.message?.documentMessage?.mimetype ?? ''))
-        if (!adaVideo) {
+        const mimeDoc = target.message?.documentMessage?.mimetype ?? ''
+        // Dukung FOTO juga (owner 2 Jan: "bisa foto juga ya") — imageMessage
+        // ATAU document ber-mimetype image/*
+        const foto = tipe.includes('imageMessage') || /^image\//.test(mimeDoc)
+        const video = tipe.includes('videoMessage') || /^video\//.test(mimeDoc)
+        if (!foto && !video) {
             return msg.reply(
-                `❓ Reply *VIDEO* Dulu, Lalu Kirim Command Ini.\n` +
-                `📌 Contoh: ${msg.prefix}uptiktok caption video`
+                `❓ Reply *VIDEO / FOTO* Dulu, Lalu Kirim Command Ini.\n` +
+                `📌 Contoh: ${msg.prefix}uptiktok caption post`
             )
         }
+        const jenisLabel = foto ? 'Foto' : 'Video'
 
         await msg.react('⏳').catch(() => {})
 
         const buf = await target.download()
-        if (!buf?.length) throw new Error('video gagal diunduh')
+        if (!buf?.length) throw new Error(`${jenisLabel.toLowerCase()} gagal diunduh`)
         if (buf.length > BATAS_BYTES) {
-            return msg.reply(`❌ Video ${(buf.length / 1048576).toFixed(1)}MB — batas Buffer API 100MB.`)
+            return msg.reply(`❌ ${jenisLabel} ${(buf.length / 1048576).toFixed(1)}MB — batas Buffer API 100MB.`)
         }
 
         const caption = sisa.join(' ').trim() ||
-            String(target.text ?? target.message?.videoMessage?.caption ?? '').trim()
+            String(target.text ?? target.message?.videoMessage?.caption ?? target.message?.imageMessage?.caption ?? '').trim()
 
         // 1. organization ID
         const acc = await gql(key, 'query { account { organizations { id name } } }')
@@ -164,8 +171,13 @@ async function run(msg, helper) {
         if (!orgs.length) throw new Error('API key ini nggak punya organization di Buffer')
         const org = orgs[0]
 
-        // 2. upload bytes video
-        const asset = await uploadVideo(key, buf, `uptiktok-${Date.now()}.mp4`, org.id)
+        // 2. upload bytes (video ATAU foto — endpoint Buffer sama)
+        const mime = foto
+            ? (target.message?.imageMessage?.mimetype || mimeDoc || 'image/jpeg')
+            : (target.message?.videoMessage?.mimetype || mimeDoc || 'video/mp4')
+        const ekstensi = ({ 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif', 'video/mp4': '.mp4' })[mime]
+            || (foto ? '.jpg' : '.mp4')
+        const asset = await uploadVideo(key, buf, `uptiktok-${Date.now()}${ekstensi}`, org.id)
 
         // 3. channel TikTok
         const { channel, channels } = await cariChannelTiktok(key, org.id)
@@ -175,11 +187,11 @@ async function run(msg, helper) {
         }
 
         // 4. createPost (antrean)
-        const post = await buatPost(key, { text: caption, channelId: channel.id, assetId: asset.id })
+        const post = await buatPost(key, { text: caption, channelId: channel.id, assetId: asset.id, foto })
 
         await msg.react('✅').catch(() => {})
         return msg.reply(
-            `🎬 *Video Masuk Antrean TikTok (Buffer)*\n\n` +
+            `${foto ? '🖼️' : '🎬'} *${jenisLabel} Masuk Antrean TikTok (Buffer)*\n\n` +
             `• Post ID: ${post.id}\n` +
             `• Channel: ${channel.displayName || channel.name}\n` +
             `• Caption: ${caption || '(kosong)'}\n\n` +
@@ -210,9 +222,9 @@ export async function command() {
         help: [
             '⌘ 𝕦𝕡𝕥𝕚𝕜𝕥𝕠𝕜',
             '',
-            '❓ Mengupload Video Ke TikTok Lewat Buffer API (Masuk Antrean).',
-            '❓ Reply Video · API Key Bisa Ditempel Atau Disimpan Sekali Dengan `set`.',
-            '❓ Sisanya Jadi Caption Video.',
+            '❓ Mengupload Video / Foto Ke TikTok Lewat Buffer API (Masuk Antrean).',
+            '❓ Reply Video Atau Foto · API Key Bisa Ditempel Atau Disimpan Sekali Dengan `set`.',
+            '❓ Sisanya Jadi Caption Post.',
             '📌 Contoh: <prefix>uptiktok 1a2b3c4d... caption video',
             '📌 Contoh: <prefix>uptiktok set 1a2b3c4d...'
         ],
