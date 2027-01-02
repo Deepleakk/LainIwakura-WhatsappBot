@@ -10,7 +10,7 @@ import { dl as pinterestDl } from '../../lib/scraper/pinterest-dl.js'
 // Mendukung pin gambar, pin video, Idea Pin (story_pin_data.pages[]) yang
 // videonya cuma tersedia HLS `.m3u8` → diunduh + di-mux ke MP4 lewat ffmpeg,
 // dan pin carousel / multi-media (carousel_data.carousel_slots[]) → semua
-// media dikirim berurutan sebagai album (Log 532).
+// media dikirim sebagai ALBUM MESSAGE campuran gambar+video (Log 533).
 const isUrl = (u) => /^https?:\/\/([\w-]+\.)*(pinterest\.[a-z.]+|pin\.it)\//i.test(String(u ?? ''))
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
 const MAX_MEDIA = 10
@@ -85,41 +85,61 @@ async function run(msg, helper) {
         if (!daftar.length) throw new Error('pin tidak punya media yang bisa diunduh')
 
         const caption = buatCaption(d, url)
-        let terkirim = 0
+        const hasil = []
 
+        // Unduh SEMUA media dulu (maks MAX_MEDIA) → baru dikirim sekaligus:
+        // >1 media = ALBUM CAMPURAN gambar+video (`kirimAlbumMedia`), 1 media =
+        // kirim biasa dengan quote command (Log 533).
         for (const m of daftar.slice(0, MAX_MEDIA)) {
             const jenis = m.type === 'video' ? 'video' : 'image'
             let buf = null
-            if (jenis === 'video') {
-                const pakaiHls = m.hls || /\.m3u8(\?|$)/i.test(m.url)
-                buf = pakaiHls
-                    ? await unduhHls(m.url)
-                    : await withRetry(() => fetchBin(m.url, { referer: 'https://www.pinterest.com/', timeout: 180000 }), { delayMs: 1500, label: 'pindl video' })
-            } else {
-                buf = await withRetry(() => fetchBin(m.url, { referer: 'https://www.pinterest.com/', timeout: 120000 }), { delayMs: 1500, label: 'pindl gambar' })
+            try {
+                if (jenis === 'video') {
+                    const pakaiHls = m.hls || /\.m3u8(\?|$)/i.test(m.url)
+                    buf = pakaiHls
+                        ? await unduhHls(m.url)
+                        : await withRetry(() => fetchBin(m.url, { referer: 'https://www.pinterest.com/', timeout: 180000 }), { delayMs: 1500, label: 'pindl video' })
+                } else {
+                    buf = await withRetry(() => fetchBin(m.url, { referer: 'https://www.pinterest.com/', timeout: 120000 }), { delayMs: 1500, label: 'pindl gambar' })
+                }
+            } catch (err) {
+                if (debugAktif()) logError('pindl unduh media', err)
+                continue
             }
             if (!buf?.length) continue
 
-            if (jenis === 'video') {
-                await msg.client.message.send(msg.from, {
-                    type: 'video',
-                    media: buf,
-                    mimetype: 'video/mp4',
-                    caption: terkirim === 0 ? caption : undefined
-                }, msg.opsiReply())
-            } else {
-                const mimetype = /\.png(\?|$)/i.test(m.url) ? 'image/png' : (/\.webp(\?|$)/i.test(m.url) ? 'image/webp' : 'image/jpeg')
-                await msg.client.message.send(msg.from, {
-                    type: 'image',
-                    media: buf,
-                    mimetype,
-                    caption: terkirim === 0 ? caption : undefined
-                }, msg.opsiReply())
-            }
-            terkirim++
+            const mimetype = jenis === 'video'
+                ? 'video/mp4'
+                : (/\.png(\?|$)/i.test(m.url) ? 'image/png' : (/\.webp(\?|$)/i.test(m.url) ? 'image/webp' : 'image/jpeg'))
+            hasil.push({
+                buffer: buf,
+                jenis,
+                mimetype,
+                ...(jenis === 'video' ? {
+                    seconds: m.duration || undefined,
+                    width: m.width || undefined,
+                    height: m.height || undefined
+                } : {
+                    width: m.width || undefined,
+                    height: m.height || undefined
+                })
+            })
         }
 
-        if (!terkirim) throw new Error('semua media gagal diunduh')
+        if (!hasil.length) throw new Error('semua media gagal diunduh')
+
+        if (hasil.length === 1) {
+            const g = hasil[0]
+            await msg.client.message.send(msg.from, {
+                type: g.jenis,
+                media: g.buffer,
+                mimetype: g.mimetype,
+                caption
+            }, msg.opsiReply())
+        } else {
+            const { kirimAlbumMedia } = await import('../../lib/function/kirim-gambar.js')
+            await kirimAlbumMedia(msg, hasil, { caption })
+        }
         await msg.react('✅').catch(() => {})
     } catch (err) {
         if (debugAktif()) logError('pindl', err)
