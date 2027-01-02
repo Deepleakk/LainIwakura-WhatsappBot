@@ -3,6 +3,7 @@ import { fetchBin } from '../../lib/function/fetchbin.js'
 import { balasError, debugAktif, logError } from '../../lib/handler/log.js'
 import { withRetry } from '../../lib/function/retry.js'
 import { captionDownloader } from '../../lib/function/caption-downloader.js'
+import { buatThumbFrame } from '../../lib/function/thumbnail.js'
 
 const API = 'https://api-cloud.my.id/downloader/tiktok'
 
@@ -122,11 +123,15 @@ export async function jalankanTiktok(msg, helper, modePaksa = 'both') {
             if (foto) {
                 await kirimGambar(msg, info, caption)
             } else if (videoBuf?.length) {
+                // Log 539: thumbnail frame pertama eksplisit (hook send juga
+                // tempel kalau kosong, tapi ini memastikan video TikTok tidak abu-abu).
+                const jpegThumbnail = await buatThumbFrame(videoBuf).catch(() => undefined)
                 await msg.client.message.send(msg.from, {
                     type: 'video',
                     media: videoBuf,
                     mimetype: 'video/mp4',
-                    caption
+                    caption,
+                    ...(jpegThumbnail ? { jpegThumbnail } : {})
                 }, msg.opsiReply())
             } else {
                 throw new Error('video tidak ada di hasil')
