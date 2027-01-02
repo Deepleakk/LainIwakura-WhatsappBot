@@ -35,13 +35,14 @@ const KEY_COMMAND = {
     setlandscape1: 'landscape1',
     setlandscape2: 'landscape2',
     setlandscape3: 'landscape3',
-    setstickerasset: 'sticker'
+    setstickerasset: 'sticker',
+    setsuccessasset: 'success'
 }
 
 /** jenis media yang diterima sebuah key aset. */
 function jenisButuh(key) {
     if (key === 'audio') return 'audio'
-    if (key === 'video') return 'video'
+    if (key === 'video' || key === 'success') return 'video'
     return 'gambar' // landscape1-3, sticker, shuffle1-5
 }
 
@@ -289,7 +290,8 @@ export async function command() {
             'setlandscape1',
             'setlandscape2',
             'setlandscape3',
-            'setstickerasset'
+            'setstickerasset',
+            'setsuccessasset'
         ],
         Alias: ['replaceasset', 'setaset', 'gantiaset'],
         Category: ['owner'],
@@ -307,10 +309,11 @@ export async function command() {
             '',
             '❓ Ganti file aset bot (audio/video/foto/stiker/shuffle) lewat media yang di-reply.',
             '❓ Tombol dikirim biar kamu pilih manual — nggak ada auto-detect.',
-            '❓ Command langsung tanpa button: setaudioasset · setvideoasset · setlandscape1 · setlandscape2 · setlandscape3 · setstickerasset',
+            '❓ Command langsung tanpa button: setaudioasset · setvideoasset · setlandscape1 · setlandscape2 · setlandscape3 · setstickerasset · setsuccessasset',
             '🎲 Shuffle cuma lewat tombol.',
             '📌 Contoh: <prefix>replaceassets (sambil reply gambar)',
             '📌 Contoh: <prefix>setlandscape1 (sambil reply gambar)',
+            '📌 Contoh: <prefix>setsuccessasset (sambil reply video Success.mp4)',
             '📌 Contoh: <prefix>replaceassets list'
         ],
         proses: ['⏳ Sedang Memproses, Mohon Tunggu Sebentar...'],

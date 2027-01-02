@@ -7,11 +7,13 @@ import { dl as pinterestDl } from '../../lib/scraper/pinterest-dl.js'
 
 // `pindl` — download pin Pinterest by URL (gambar / video) — Log 530:
 // dipisah dari `.pinterest` (yang khusus search). Sumber: PinResource API.
-// Mendukung pin gambar, pin video, dan Idea Pin (story_pin_data.pages[]) yang
-// videonya cuma tersedia HLS `.m3u8` → diunduh + di-mux ke MP4 lewat ffmpeg.
+// Mendukung pin gambar, pin video, Idea Pin (story_pin_data.pages[]) yang
+// videonya cuma tersedia HLS `.m3u8` → diunduh + di-mux ke MP4 lewat ffmpeg,
+// dan pin carousel / multi-media (carousel_data.carousel_slots[]) → semua
+// media dikirim berurutan sebagai album (Log 532).
 const isUrl = (u) => /^https?:\/\/([\w-]+\.)*(pinterest\.[a-z.]+|pin\.it)\//i.test(String(u ?? ''))
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
-const MAX_MEDIA = 6
+const MAX_MEDIA = 10
 
 function buatCaption(d, url) {
     return captionDownloader('Pinterest', [
