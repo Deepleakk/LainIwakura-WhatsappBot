@@ -38,6 +38,52 @@ function jumlahCore() {
     return '?'
 }
 
+// Peta MIDR ARM (`CPU implementer` + `CPU part` di /proc/cpuinfo) → nama CPU.
+// Di Android /proc/cpuinfo TIDAK punya `model name`, cuma dua field itu.
+const CPU_ARM_PART = {
+    '0x41:0xd03': 'ARM Cortex-A53',
+    '0x41:0xd04': 'ARM Cortex-A35',
+    '0x41:0xd05': 'ARM Cortex-A55',
+    '0x41:0xd06': 'ARM Cortex-A65',
+    '0x41:0xd07': 'ARM Cortex-A57',
+    '0x41:0xd08': 'ARM Cortex-A72',
+    '0x41:0xd09': 'ARM Cortex-A73',
+    '0x41:0xd0a': 'ARM Cortex-A75',
+    '0x41:0xd0b': 'ARM Cortex-A76',
+    '0x41:0xd0c': 'ARM Neoverse-N1',
+    '0x41:0xd0d': 'ARM Cortex-A77',
+    '0x41:0xd40': 'ARM Neoverse-V1',
+    '0x41:0xd41': 'ARM Cortex-A78',
+    '0x41:0xd42': 'ARM Cortex-A78AE',
+    '0x41:0xd44': 'ARM Cortex-X1',
+    '0x41:0xd46': 'ARM Cortex-A510',
+    '0x41:0xd47': 'ARM Cortex-A710',
+    '0x41:0xd48': 'ARM Cortex-X2',
+    '0x41:0xd49': 'ARM Neoverse-N2',
+    '0x41:0xd4a': 'ARM Cortex-A78C',
+    '0x41:0xd4d': 'ARM Cortex-A715',
+    '0x41:0xd4e': 'ARM Cortex-X3',
+    '0x41:0xd80': 'ARM Cortex-A520',
+    '0x41:0xd81': 'ARM Cortex-A720',
+    '0x41:0xd82': 'ARM Cortex-X4'
+}
+
+function bacaArmCpu() {
+    try {
+        const info = readFileSync('/proc/cpuinfo', 'utf8')
+        const impl = /^CPU implementer\s*:\s*(0x[0-9a-f]+)/mi.exec(info)?.[1]?.toLowerCase()
+        const part = /^CPU part\s*:\s*(0x[0-9a-f]+)/mi.exec(info)?.[1]?.toLowerCase()
+        if (!impl || !part) return ''
+        const kunci = `${impl}:${part}`
+        if (CPU_ARM_PART[kunci]) return CPU_ARM_PART[kunci]
+        if (impl === '0x41') return `ARM CPU (part ${part})`
+        if (impl === '0x51') return `Qualcomm Kryo (part ${part})`
+        if (impl === '0x53') return `Samsung Exynos (part ${part})`
+        if (impl === '0x4e') return `NVIDIA Denver (part ${part})`
+        return `CPU ${impl} part ${part}`
+    } catch { return '' }
+}
+
 function infoCpu() {
     let model = ''
     let mhz = 0
@@ -53,17 +99,31 @@ function infoCpu() {
         const proc = (info.match(/^processor\s*:/gm) ?? []).length
         if (proc > 0) threads = proc
     } catch { }
+    if (!model) model = bacaArmCpu()
     try {
         const cpus = os.cpus() ?? []
         if (!model && cpus[0]?.model) model = String(cpus[0].model).trim().replace(/\s+/g, ' ')
         if (!mhz && cpus[0]?.speed) mhz = Number(cpus[0].speed)
         if (!threads && cpus.length) threads = cpus.length
     } catch { }
+    // MHz fallback: sysfs cpufreq (kHz) — /proc/cpuinfo Android sering tanpa cpu MHz.
+    if (!mhz) {
+        for (const p of [
+            '/sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq',
+            '/sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq',
+            '/sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_cur_freq'
+        ]) {
+            try {
+                const khz = Number(readFileSync(p, 'utf8').trim())
+                if (Number.isFinite(khz) && khz > 0) { mhz = khz / 1000; break }
+            } catch { }
+        }
+    }
     const nCore = jumlahCore()
     return {
-        model: model || '?',
-        mhz: mhz > 0 ? `${Math.round(mhz)} MHz` : '?',
-        threads: threads > 0 ? threads : (Number.isFinite(Number(nCore)) ? Number(nCore) : '?')
+        model: model || '-',
+        mhz: mhz > 0 ? `${Math.round(mhz)} MHz` : '-',
+        threads: threads > 0 ? threads : (Number.isFinite(Number(nCore)) ? Number(nCore) : '-')
     }
 }
 
@@ -75,23 +135,6 @@ async function susunBarisSistem(msg, botName) {
         return (d ? `${d}h ` : '') + `${h}j ${m}m ${sc}d`
     }
     const gb = (n) => (n / 1024 / 1024 / 1024).toFixed(1)
-
-    let level = { level: 0, exp: 0 }
-    try {
-        for (const k of [msg.senderNumber, msg.senderBare, msg.senderLid].filter(Boolean)) {
-            const d = getUserLevel(k)
-            if (d && ((d.level ?? 0) > (level.level ?? 0) ||
-                ((d.level ?? 0) === (level.level ?? 0) && (d.exp ?? 0) > (level.exp ?? 0)))) {
-                level = { level: d.level ?? 0, exp: d.exp ?? 0 }
-            }
-        }
-    } catch { }
-
-    let token = '-'
-    try {
-        const u = getUser(msg.senderNumber || msg.senderBare)
-        token = u?.Token === -1 ? '∞' : String(u?.Token ?? '-')
-    } catch { }
 
     const cpu = infoCpu()
 
@@ -108,10 +151,7 @@ async function susunBarisSistem(msg, botName) {
         ['Kernel', os.release()],
         ['Architecture', os.arch()],
         ['CPU', cpu.model],
-        ['Threads', String(cpu.threads)],
-        ['Level', String(level.level ?? 0)],
-        ['Experience', String(level.exp ?? 0)],
-        ['Token', token]
+        ['Threads', String(cpu.threads)]
     ]
 }
 
