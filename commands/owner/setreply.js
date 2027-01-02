@@ -37,13 +37,22 @@ async function run(msg, helper) {
 
         const jpegThumb = await thumbShuffle(300, 170)
 
-        const rows = DAFTAR_TYPE.map((t) => ({
+        const buatRow = (t) => ({
             header: '',
             title: `${t}. ${REPLY_TYPES[t].nama}`,
-            description: REPLY_TYPES[t].deskripsi.slice(0, 72) + (t === aktif ? '  — Aktif' : ''),
+            description: REPLY_TYPES[t].deskripsi.slice(0, 72),
             rowId: `${msg.prefix}setreply ${t}`,
             id: `${msg.prefix}setreply ${t}`
-        }))
+        })
+        // highlight_label TIDAK dihapus — cuma pindah ke section milik tipe
+        // yang lagi aktif (section berisi row aktif saja). Row lain tetap di
+        // section biasa tanpa highlight.
+        const rowsSebelum = DAFTAR_TYPE.filter((t) => t < aktif).map(buatRow)
+        const rowsSesudah = DAFTAR_TYPE.filter((t) => t > aktif).map(buatRow)
+        const sections = []
+        if (rowsSebelum.length) sections.push({ title: 'Tipe Reply', rows: rowsSebelum })
+        sections.push({ title: 'Tipe Aktif', highlight_label: 'Aktif', rows: [buatRow(aktif)] })
+        if (rowsSesudah.length) sections.push({ title: 'Tipe Lain', rows: rowsSesudah })
 
         await msg.client.message.send(msg.from, {
             interactiveMessage: {
@@ -72,10 +81,7 @@ async function run(msg, helper) {
                         name: 'single_select',
                         buttonParamsJson: JSON.stringify({
                             title: 'Pilih Tipe Reply',
-                            sections: [{
-                                title: botName,
-                                rows
-                            }]
+                            sections
                         })
                     }]
                 }
