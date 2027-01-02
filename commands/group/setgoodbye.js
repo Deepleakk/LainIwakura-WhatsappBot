@@ -15,7 +15,7 @@ async function run(msg, helper) {
         const field = 'GoodbyeMsg'
         const teksAsli = String(msg.text ?? '').trim()
         const text = unescapeNewline(teksAsli || (msg.args ?? []).join(' ').trim())
-        const VARS = `{tag} {group} {count} {date} {time}`
+        const VARS = `<tag> <group> <count> <date> <time>`
         if (!text) {
             await msg.react('❓').catch(() => {})
             return msg.reply(
@@ -23,13 +23,16 @@ async function run(msg, helper) {
                 `pakai: ${msg.prefix}setgoodbye <teks> · variabel ${VARS}`
             )
         }
-        const unknown = text.match(/\{(\w+)\}/g)?.filter(v => !VARS.includes(v)) ?? []
+        const unknown = [
+            ...(text.match(/<(\w+)>/g) ?? []),
+            ...(text.match(/\{(\w+)\}/g) ?? []).map(v => `<${v.slice(1, -1)}>`)
+        ].filter(v => !VARS.includes(v))
         if (unknown.length) {
             await msg.react('❌').catch(() => {})
             return msg.reply(`❌ Variabel tidak dikenal: ${unknown.join(', ')}\nYang ada: ${VARS}`)
         }
         updateGroup(msg.from, { [field]: text })
-        await msg.reply(`✅ ${field} di-set:\n${parseTemplate(text, { name: 'Contoh', group: g.Subject, count: '10' })}`)
+        await msg.reply(`✅ ${field} di-set:\n${parseTemplate(text, { tag: '@Contoh', group: g.Subject, count: '10' })}`)
         await msg.react('✅').catch(() => {})
     } catch (err) {
         if (debugAktif()) logError('setgoodbye', err)
