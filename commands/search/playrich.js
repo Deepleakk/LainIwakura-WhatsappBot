@@ -217,33 +217,112 @@ const HANYA_DOKUMEN = /^(?:(?:audio|fallback)\s+)*(?:dokumen|document|doc)(?:\s+
 // halaman HTML inline), BUKAN cari/download lagu. Isinya dokumen beneran biar
 // owner bisa lihat kartu dokumen + HTML inline-nya.
 async function modeDokumenMandiri(msg) {
-    const { kirimRichDokumen } = await import('../../lib/function/richforward.js')
+    const { kirimRichDokumen, buatHtmlDokumen, buatHtmlSheetDokumen } = await import('../../lib/function/richforward.js')
     let cover = null
     try {
         cover = await readFile(pathAset('landscape1'))
     } catch {}
 
     const judul = 'Dokumen Uji Rich'
-    const subjudul = 'Contoh rich document dari YawaZenWA — kartu file dokumen + halaman HTML inline.'
+    const subjudul = 'Contoh rich document dari YawaZenWA — satu bubble berisi kartu file, HTML inline, sumber, dan sheet 2 tab.'
+    const ringkasan = '**Dokumen Uji Rich** siap dibuka.\n\n' +
+        '- Kartu file HTML di atas — ketuk untuk membuka dokumen.\n' +
+        '- Halaman HTML inline di bawahnya (cover, tabel, sumber).\n' +
+        '- Ketuk **Lihat Detail** untuk sheet 2 tab: *Ringkasan* dan *Struktur*.\n' +
+        '- Sumber dan pill saran ada di bagian bawah pesan.'
+    const tabel = [
+        ['Elemen', 'Primitive / Letak', 'Fungsi'],
+        ['Progress', 'GenAIBotProgressStatusPrimitive', 'Tile sedang menyusun'],
+        ['Ringkasan', 'GenAIMarkdownTextUXPrimitive', 'Teks markdown di atas kartu'],
+        ['Kartu file', 'GenAIFilePrimitive', 'Buka dokumen HTML'],
+        ['Pemisah', 'GenAIDividerPrimitive', 'Garis pemisah'],
+        ['Sumber', 'GenAISearchResultPrimitive', '2 acuan + favicon'],
+        ['Halaman', 'GenAIaeacdsnwHtmlPrimitive', 'HTML inline'],
+        ['Sheet', 'embedded_screens', '2 tab interaktif'],
+        ['Saran', 'GenAIFollowUpSuggestionPillPrimitive', 'Pill prompt']
+    ]
+    const sumber = [
+        {
+            title: 'LainIwakura-WhatsappBot',
+            subtitle: 'Repositori bot WhatsApp ini',
+            url: 'https://github.com/Deepleakk/LainIwakura-WhatsappBot',
+            icon: cover
+        },
+        {
+            title: 'Dokumen Uji Rich',
+            subtitle: 'Contoh dokumen HTML dari YawaZenWA',
+            url: 'https://lain-iwakura.dev/rich',
+            icon: cover
+        }
+    ]
     const isiHtml = [
         '<h3>Tentang Rich Document</h3>',
-        '<p>Pesan ini dikirim sebagai <b>rich document</b>: kartu file dokumen di atas, lalu halaman HTML ini dirender langsung di dalam chat.</p>',
+        '<p>Pesan ini dikirim sebagai <b>rich document</b> kompleks dalam satu bubble: kartu file di atas, halaman HTML ini dirender langsung di chat, sumber, dan sheet interaktif 2 tab.</p>',
         '<ul>',
-        '<li>Kartu file: <b>GenAIFilePrimitive</b> (file dokumen HTML, bukan audio).</li>',
-        '<li>Halaman: <b>GenAIaeacdsnwHtmlPrimitive</b> inline (bukan sheet "See details").</li>',
-        '<li>Command: <b>;;playrich dokumen</b></li>',
+        '<li>Tile progress: <b>GenAIBotProgressStatusPrimitive</b> (primitive stable).</li>',
+        '<li>Ringkasan: <b>GenAIMarkdownTextUXPrimitive</b> + submessage teks.</li>',
+        '<li>Kartu file: <b>GenAIFilePrimitive</b> (dokumen HTML, bukan audio).</li>',
+        '<li>Halaman: <b>GenAIaeacdsnwHtmlPrimitive</b> inline + tabel dan daftar sumber.</li>',
+        '<li>Sheet: <b>FOAIDNixelButtonSheets</b> di <code>embedded_screens</code> dengan tab Ringkasan &amp; Struktur.</li>',
+        '<li>Saran: <b>GenAIFollowUpSuggestionPillPrimitive</b>.</li>',
         '</ul>',
-        '<p>Kalau halaman ini kelihatan di HP, berarti HTML inline sudah tampil dengan benar.</p>'
+        '<p>Kalau semua bagian ini kelihatan di HP, berarti rich document versi kompleks sudah tampil dengan benar.</p>'
     ].join('')
+    const isiStruktur = [
+        '<h3>Urutan section di payload</h3>',
+        '<ul>',
+        '<li><code>GenAIBotProgressStatusPrimitive</code> — tile progress (stable)</li>',
+        '<li><code>GenAIMarkdownTextUXPrimitive</code> — ringkasan</li>',
+        '<li><code>GenAIFilePrimitive</code> — kartu file HTML + cover</li>',
+        '<li><code>GenAIDividerPrimitive</code> — garis pemisah</li>',
+        '<li><code>GenAISearchResultPrimitive</code> — sumber + favicon</li>',
+        '<li><code>GenAIaeacdsnwHtmlPrimitive</code> — HTML inline</li>',
+        '<li><code>GenAIFollowUpSuggestionPillPrimitive</code> — pill saran</li>',
+        '<li><code>embedded_screens</code> — sheet 2 tab (tab Ringkasan &amp; Struktur)</li>',
+        '</ul>',
+        '<p>Semua elemen berada di <b>satu richResponseMessage</b> alias satu bubble, dengan <code>mediaDetailsMetadataList</code> yang mendaftar file, cover, dan favicon.</p>'
+    ].join('')
+    const dokumenHtml = '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>' + judul +
+        '</title></head><body><h1>' + judul + '</h1><p>' + subjudul + '</p>' + isiHtml + '</body></html>'
+    const ukuran = Buffer.byteLength(dokumenHtml, 'utf8')
+
+    const htmlInline = buatHtmlDokumen({
+        judul, subjudul, cover, mimetype: 'text/html', size: ukuran,
+        isi: isiHtml, tabel, sumber
+    })
+    const sheetRingkasan = buatHtmlSheetDokumen({
+        judul, subjudul, cover, mimetype: 'text/html', size: ukuran,
+        ringkasan, isi: isiHtml, tabel, sumber
+    })
+    const sheetStruktur = buatHtmlSheetDokumen({
+        judul: judul + ' — Struktur',
+        subjudul: 'Peta elemen di dalam satu bubble rich document',
+        cover, mimetype: 'text/html', size: ukuran,
+        ringkasan: 'Satu pesan rich berisi tile progress, ringkasan, kartu file, pemisah, kartu sumber, HTML inline, pill saran, dan sheet 2 tab.',
+        isi: isiStruktur, tabel, sumber
+    })
 
     await kirimRichDokumen(msg.client, msg.from, {
-        dokumen: Buffer.from('<!DOCTYPE html><html><body><h1>' + judul + '</h1><p>' + subjudul + '</p>' + isiHtml + '</body></html>', 'utf8'),
+        dokumen: Buffer.from(dokumenHtml, 'utf8'),
         mimetype: 'text/html',
         fileName: 'dokumen-uji.html',
         judul,
         subjudul,
         cover,
         isiHtml,
+        html: htmlInline,
+        thinking: { title: 'Menyusun dokumen rich\u2026' },
+        ringkasan,
+        divider: true,
+        sources: sumber,
+        suggest: [';;playrich dokumen', '.menu'],
+        sheet: {
+            title: judul,
+            tabs: [
+                { header: 'Ringkasan', html: sheetRingkasan },
+                { header: 'Struktur', html: sheetStruktur }
+            ]
+        },
         quoted: msg.key
     })
     await msg.react('✅').catch(() => {})
